@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第4次作业（掺杂工艺）· 参考答案与深度讲解</title>
+  <style>
+    :root {
+      --bg: #fdfaf7;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --text: #1e293b;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --primary: #c2410c;
+      --primary-dark: #9a3412;
+      --primary-soft: #fff7ed;
+      --primary-border: #fed7aa;
+      --answer-bg: #f0fdf4;
+      --answer-border: #bbf7d0;
+      --answer-accent: #15803d;
+      --explain-bg: #fffbf7;
+      --explain-border: #fed7aa;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --pitfall-bg: #fef2f2;
+      --pitfall-border: #fecaca;
+      --pitfall-text: #991b1b;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 15.5px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+    }
+    .topbar-inner {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: all 0.15s ease;
+    }
+    .nav-links a:hover {
+      color: var(--primary);
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+    }
+    .nav-links a.home-link {
+      background: var(--primary-dark);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+    .nav-links a.home-link:hover { opacity: 0.9; }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      cursor: pointer;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: #ffedd5; }
+    .btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 26px auto 60px;
+      padding: 0 20px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #431407 0%, #9a3412 52%, #c2410c 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 28px rgba(154, 52, 18, 0.2);
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 26px;
+      line-height: 1.3;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 22px;
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.92);
+      margin-top: 12px;
+    }
+    .hero-tip {
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border-left: 3px solid #fdba74;
+      border-radius: 8px;
+      font-size: 13.5px;
+    }
+
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 72px;
+    }
+    .q-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .q-num {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+    .q-title-wrap { flex: 1; }
+    .q-source-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 6px;
+    }
+    .badge-book { background: #f1f5f9; color: #334155; }
+    .badge-ppt { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+    .badge-ext { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+    .q-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.45;
+    }
+
+    .box {
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-top: 14px;
+    }
+    .box-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+    .answer-box {
+      background: var(--answer-bg);
+      border: 1px solid var(--answer-border);
+    }
+    .answer-box .box-title { color: var(--answer-accent); }
+
+    .explain-box {
+      background: var(--explain-bg);
+      border: 1px solid var(--explain-border);
+    }
+    .explain-box .box-title { color: var(--primary-dark); }
+
+    .pitfall-box {
+      background: var(--pitfall-bg);
+      border: 1px solid var(--pitfall-border);
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-top: 12px;
+      font-size: 14.5px;
+    }
+    .pitfall-box strong { color: var(--pitfall-text); }
+
+    .note-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      padding: 11px 15px;
+      border-radius: 10px;
+      margin: 10px 0;
+      font-size: 14px;
+      color: #78350f;
+    }
+
+    .analogy {
+      background: #ffffff;
+      border-left: 4px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 12px;
+      font-size: 14.8px;
+      color: #334155;
+    }
+
+    ul, ol {
+      margin: 6px 0 10px;
+      padding-left: 22px;
+    }
+    li { margin-bottom: 6px; }
+    p { margin: 6px 0 10px; }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.2px;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 700;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+
+    .calc-step {
+      background: #fff;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin: 10px 0;
+    }
+    .calc-line {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 16.5px;
+      margin: 6px 0;
+      color: #0f172a;
+    }
+    .ans-highlight {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 800;
+      padding: 1px 8px;
+      border-radius: 6px;
+      border: 1px solid #86efac;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+      font-size: 0.92em;
+      line-height: 1.15;
+    }
+    .frac .num {
+      border-bottom: 1.5px solid #0f172a;
+      padding: 0 5px 2px;
+    }
+    .frac .den {
+      padding: 2px 5px 0;
+    }
+
+    .diagram-card {
+      background: #fff;
+      border: 1px solid #fed7aa;
+      border-radius: 10px;
+      padding: 14px;
+      margin: 14px 0;
+      text-align: center;
+    }
+    .diagram-card svg {
+      max-width: 100%;
+      height: auto;
+    }
+    .diagram-caption {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-top: 8px;
+    }
+
+    .ext-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      padding: 0 6px;
+      border-radius: 4px;
+      margin-right: 4px;
+    }
+
+    body.answer-only .explain-box { display: none; }
+
+    footer {
+      text-align: center;
+      color: var(--text-light);
+      font-size: 13px;
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 640px) {
+      body { font-size: 15px; }
+      .topbar { padding: 8px 12px; }
+      .topbar-inner { gap: 8px; }
+      .nav-links { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; max-width: 100%; }
+      .nav-links a { flex-shrink: 0; font-size: 13px; padding: 5px 10px; }
+      .controls { width: 100%; justify-content: flex-end; }
+      .container { margin: 14px auto 40px; padding: 0 12px; }
+      .hero { padding: 20px 18px; border-radius: 14px; }
+      .hero h1 { font-size: 20px; }
+      .q-card { padding: 16px 15px; border-radius: 12px; }
+      .q-header { gap: 10px; }
+      .q-num { width: 30px; height: 30px; font-size: 14px; }
+      .q-title { font-size: 16.5px; }
+      .box { padding: 13px 14px; }
+      .calc-step { padding: 10px 12px; overflow-x: auto; }
+      .calc-line { font-size: 15px; }
+      .table-wrap { -webkit-overflow-scrolling: touch; }
+      th, td { padding: 7px 9px; font-size: 13.5px; }
+    }
+
+    @media print {
+      .topbar { display: none; }
+      body { background: #fff; font-size: 13.5px; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .q-card { box-shadow: none; break-inside: avoid; }
+      .hero { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="nav-links">
+      <a class="home-link" href="./index.html">← 作业总览</a>
+      <a href="#q1">第1题</a>
+      <a href="#q2">第2题</a>
+      <a href="#q3">第3题</a>
+      <a href="#q4">第4题（计算）</a>
+      <a href="./第3次作业_薄膜沉积工艺_答案与讲解.html">← 上一份：第3次作业</a>
+    </nav>
+    <div class="controls">
+      <button id="toggleModeBtn" class="btn" onclick="toggleAnswerOnly()">仅看手写答案模式</button>
+      <button class="btn" onclick="window.print()">打印 / 存PDF</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div class="hero-tag">《集成电路制造与封装》 · 授课教师：王鹏</div>
+    <h1>第 4 次作业：掺杂工艺（答案与深度讲解）</h1>
+    <div class="hero-meta">
+      <span>📌 题目范围：教材 p138–139 思考题 1、3、10 + 参考书补充题 1 道（共 4 题）</span>
+      <span>⏰ 截止时间：2026-12-16 23:59</span>
+      <span>📖 教材：吴汉明（2025.12） & 参考书：王蔚（第2版）</span>
+    </div>
+    <div class="hero-tip">
+      <strong>提交提醒：</strong>作业拍成照片后<strong>合并为一个 PDF</strong> 上传至网络教学平台，<strong>纸面写上学号和姓名</strong>。第 4 题扩散计算严格使用第 5 章 Slide 21–27 标准公式与教材标准阿伦尼乌斯参数。
+    </div>
+  </section>
+
+  <!-- ==================== 第 1 题 ==================== -->
+  <article class="q-card" id="q1">
+    <div class="q-header">
+      <div class="q-num">1</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-book">教材 p138 · 思考题 1</span>
+          <span class="badge badge-ppt">来源：第5章 掺杂工艺 · Slide 32–54</span>
+        </div>
+        <h2 class="q-title">梳理离子注入的物理过程，哪些因素会影响离子注入的深度和杂质的分布情况？</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">📝 规范参考答案（手写交作业版）</div>
+      <p><strong>一、离子注入的物理过程（Slide 32–36、40–46）：</strong></p>
+      <ol>
+        <li><strong>离子产生与质量筛选：</strong>在离子源中将含掺杂元素的气体或化合物电离为带电离子，引出成束并经质量分析器按荷质比精准选出单一高纯度的目标杂质离子。</li>
+        <li><strong>强电场加速与扫描：</strong>所选离子经加速器强电场加速，获得数 keV～数百 keV 的高动能，经聚焦扫描均匀轰击半导体硅片表面。</li>
+        <li><strong>高能离子射入靶体与能量损失（非平衡碰撞过程，LSS 理论）：</strong>离子进入硅靶后，通过两个相互独立的阻止过程不断损失能量直至停下：
+          <ul>
+            <li><strong>电子阻止 S<sub>e</sub>(E)：</strong>离子与靶内束缚/自由电子发生库仑碰撞，激发或电离电子并产生热量，<strong>高能区占主导</strong>，几乎不改变离子运动方向；</li>
+            <li><strong>原子核阻止 S<sub>n</sub>(E)：</strong>离子与硅原子核发生弹性碰撞，使离子大角度偏转并撞离晶格硅原子产生晶格损伤，<strong>低能区（射程末端）占主导</strong>。</li>
+          </ul>
+          经过一系列随机碰撞后，离子停留在非晶靶内的纵向浓度近似呈<strong>高斯分布</strong>（峰值在平均投影射程 R<sub>p</sub> 处，纵向标准偏差 ΔR<sub>p</sub>，横向离散 ΔR<sub>⊥</sub>）。
+        </li>
+        <li><strong>退火修复与电激活：</strong>刚注入的离子大多停留在无电活性的间隙位置且伴随晶格损伤，须经后续热退火消除缺陷并将杂质转入晶格替位，使其具备电活性。</li>
+      </ol>
+
+      <p><strong>二、影响离子注入深度和杂质分布的主要因素（Slide 54 总结）：</strong></p>
+      <ol>
+        <li><strong>入射离子特性：</strong>
+          <ul>
+            <li><strong>注入能量 E<sub>0</sub>：</strong>决定注入深度的最关键参数，能量越高，平均投影射程 R<sub>p</sub> 越大、注入越深，分布离散 ΔR<sub>p</sub> 也越大；</li>
+            <li><strong>离子质量 M<sub>1</sub> 与原子序数 Z<sub>1</sub>：</strong>轻离子（如 B⁺）核阻挡小、穿得更深但离散大；重离子（如 As⁺、Sb⁺）核阻挡大、射程浅且分布集中；</li>
+            <li><strong>注入总剂量 Q<sub>T</sub>：</strong>直接决定峰值浓度（N<sub>max</sub> = Q<sub>T</sub> / (√(2π)·ΔR<sub>p</sub>)），高剂量还可能使表层非晶化从而改变后续离子分布。</li>
+          </ul>
+        </li>
+        <li><strong>靶材特性：</strong>靶原子的<strong>质量 M<sub>2</sub>、原子序数 Z<sub>2</sub> 与原子密度 N</strong>（靶材越致密、原子越重，阻止本领越强、射程越浅），以及衬底表面覆盖的阻挡/屏氧膜厚度。</li>
+        <li><strong>单晶取向与入射角度（沟道效应）：</strong>对于单晶硅靶，若离子沿低指数晶轴或晶面方向入射，会在原子列间的“空旷通道”中长驱直入，使深度分布出现明显的深拖尾（工艺中通常使硅片倾斜约 7° 偏角并加薄 SiO₂ 屏氧层来抑制）。</li>
+        <li><strong>靶温与后续热退火条件：</strong>注入时靶温影响动态自退火程度；注入后的退火温度与时间会引起杂质再分布，使原始高斯分布展宽、结深增大。</li>
+      </ol>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度原理讲解（知其所以然）</div>
+      <div class="analogy">
+        <strong>直观类比：</strong>把硅片想象成一片种满果树的果园，把高能掺杂离子想象成高速飞进去的钢珠。刚进果园速度极快时，钢珠主要擦着树叶（<strong>电子阻止 S<sub>e</sub></strong>）直线往前冲、慢慢减速；等速度降下来后，开始咣咣撞在树干（<strong>原子核阻止 S<sub>n</sub></strong>）上东弹西弹，顺便把树干撞歪（<strong>晶格损伤集中在射程末端 EOR</strong>，Slide 46），最后停在果园深处呈一片钟形（高斯）分布！而如果你正对着果树行距的过道直线射进去，钢珠就能一路狂飙穿得很深——这就是<strong>沟道效应</strong>！
+      </div>
+
+      <div class="diagram-card">
+        <svg viewBox="0 0 800 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LSS阻止本领与高斯分布示意">
+          <!-- Left: Sn(E) & Se(E) -->
+          <rect x="10" y="10" width="375" height="185" rx="10" fill="#fffbf7" stroke="#fed7aa"/>
+          <text x="198" y="32" text-anchor="middle" font-size="13.5" font-weight="700" fill="#9a3412">LSS 理论：核阻止 Sn(E) vs 电子阻止 Se(E)</text>
+          <line x1="48" y1="162" x2="362" y2="162" stroke="#475569" stroke-width="1.5"/>
+          <line x1="48" y1="48" x2="48" y2="162" stroke="#475569" stroke-width="1.5"/>
+          <text x="352" y="177" text-anchor="end" font-size="11" fill="#475569">离子能量 E →</text>
+          <text x="34" y="62" text-anchor="middle" font-size="11" fill="#475569">阻止</text>
+          <text x="34" y="75" text-anchor="middle" font-size="11" fill="#475569">本领</text>
+          <!-- Sn curve (peaks at low energy) -->
+          <path d="M 48 162 C 62 72, 102 68, 138 96 C 185 132, 260 150, 355 156" fill="none" stroke="#dc2626" stroke-width="2.6"/>
+          <text x="108" y="68" font-size="11.5" font-weight="700" fill="#dc2626">Sn(E) 核阻止（低能主导）</text>
+          <!-- Se curve (~sqrt(E), rises monotonically) -->
+          <path d="M 48 162 Q 160 112, 355 58" fill="none" stroke="#2563eb" stroke-width="2.6"/>
+          <text x="278" y="64" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2563eb">Se(E) 电子阻止（高能主导）</text>
+          <!-- Region dividers -->
+          <line x1="138" y1="50" x2="138" y2="162" stroke="#94a3b8" stroke-dasharray="3,3"/>
+          <line x1="230" y1="50" x2="230" y2="162" stroke="#94a3b8" stroke-dasharray="3,3"/>
+          <text x="93" y="177" text-anchor="middle" font-size="10.5" fill="#dc2626">低能区(损伤大)</text>
+          <text x="184" y="177" text-anchor="middle" font-size="10.5" fill="#64748b">中能区</text>
+          <text x="285" y="177" text-anchor="middle" font-size="10.5" fill="#2563eb">高能区</text>
+
+          <!-- Right: Gaussian Profile -->
+          <rect x="405" y="10" width="385" height="185" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+          <text x="598" y="32" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">注入杂质纵向高斯分布与参数含义</text>
+          <line x1="442" y1="162" x2="765" y2="162" stroke="#475569" stroke-width="1.5"/>
+          <line x1="442" y1="48" x2="442" y2="162" stroke="#475569" stroke-width="1.5"/>
+          <text x="758" y="177" text-anchor="end" font-size="11" fill="#475569">深度 x →</text>
+          <text x="427" y="64" text-anchor="middle" font-size="11" fill="#475569">浓度</text>
+          <text x="427" y="77" text-anchor="middle" font-size="11" fill="#475569">N(x)</text>
+          <!-- Gaussian curve -->
+          <path d="M 442 156 C 490 152, 535 58, 578 58 C 621 58, 666 154, 735 161" fill="none" stroke="#c2410c" stroke-width="2.8"/>
+          <!-- Channeling tail (dashed) -->
+          <path d="M 638 122 C 675 138, 712 146, 760 156" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5,3"/>
+          <text x="716" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7c3aed">沟道效应拖尾</text>
+          <!-- Rp & ΔRp markers -->
+          <line x1="578" y1="58" x2="578" y2="162" stroke="#c2410c" stroke-dasharray="4,2"/>
+          <text x="578" y="177" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c2410c">Rp（由能量E决定）</text>
+          <line x1="540" y1="102" x2="616" y2="102" stroke="#0f766e" stroke-width="1.8"/>
+          <text x="578" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">2·ΔRp</text>
+          <text x="505" y="62" font-size="11" font-weight="700" fill="#c2410c">峰值 Nmax ∝ QT</text>
+        </svg>
+        <div class="diagram-caption">图 1：LSS 核阻止/电子阻止能量曲线（左，Slide 45）与注入离子高斯分布及沟道拖尾（右，Slide 47–50）</div>
+      </div>
+
+      <p><strong>记住一个极好用的规律：</strong>在离子注入里，<strong>“能量控深度（R<sub>p</sub>），剂量控浓度（N<sub>max</sub>）”</strong>！两个旋钮彼此独立解耦——这就是为什么离子注入能在硅片表面以下任意深度精确“空投”一层掺杂区（例如 CMOS 里的倒掺杂阱、阈值电压 V<sub>th</sub> 精确调节注入），这是只能从表面往里渗的热扩散永远做不到的。</p>
+    </div>
+  </article>
+
+  <!-- ==================== 第 2 题 ==================== -->
+  <article class="q-card" id="q2">
+    <div class="q-header">
+      <div class="q-num">2</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-book">教材 p138 · 思考题 3</span>
+          <span class="badge badge-ppt">来源：第5章 掺杂工艺 · Slide 30–31、35、73</span>
+        </div>
+        <h2 class="q-title">分析离子注入掺杂和扩散掺杂之间相比有哪些优劣势。</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">📝 规范参考答案（手写交作业版）</div>
+      <p><strong>一、离子注入相比热扩散的主要优势（Slide 31、35、73）：</strong></p>
+      <ol>
+        <li><strong>浓度与剂量控制极其精确，不受固溶度限制：</strong>注入剂量可在 10¹¹～10¹⁷ cm⁻² 宽范围内精确计量，突破热扩散受表面固溶度限制的瓶颈（过高、过低浓度均可实现）。</li>
+        <li><strong>掺杂深度与浓度可分别独立控制：</strong>通过分别调节离子能量和注入剂量，可灵活定制浅结、深埋层、反掺杂等任意分布形状，且结的陡直度（突然性）好；而热扩散的浓度与深度相互耦合，仅能形成表面最高、向内单调递减的分布。</li>
+        <li><strong>方向性好、横向扩散极小：</strong>离子近垂直入射，横向效应远小于各向同性的热扩散（热扩散横向约为纵向的 0.70～0.85 倍），非常适用于亚微米/纳米级超大规模集成电路的<strong>浅结掺杂</strong>与自对准工艺。</li>
+        <li><strong>工艺温度低（常温注入），热预算小：</strong>避免热扩散 900–1200 ℃ 高温引起的热缺陷与前道已成结的再扩散；且<strong>掩蔽膜选择灵活</strong>，可直接用光刻胶作掩模（热扩散只能用 SiO₂/Si₃N₄ 等耐高温硬掩模）。</li>
+        <li><strong>杂质纯度高、面内均匀性极佳：</strong>经高真空质量分析筛选，不受源纯度影响；同一晶圆内电阻率均匀性波动仅约 <strong>±1%</strong>（热扩散约为 5%～10%），且清洁不易沾污。</li>
+      </ol>
+
+      <p><strong>二、离子注入相比热扩散的主要劣势（Slide 35、73）：</strong></p>
+      <ol>
+        <li><strong>晶格损伤严重，必须增加退火工序：</strong>高能离子轰击会破坏硅晶格甚至形成非晶层，且刚注入的杂质大多处于无电活性的间隙位，必须经后续高温/快速退火修复并激活（且部分损伤无法 100% 消除）；而热扩散几乎无晶格损伤。</li>
+        <li><strong>难以制备很深的结：</strong>受限于加速能量，常规离子注入适合浅结，不适合需要几微米以上深层掺杂的双极型器件或功率器件（这类场合热扩散更有优势）。</li>
+        <li><strong>设备结构复杂、成本高昂：</strong>离子注入机（特别是超大束流或超低能量机台）价格昂贵、维护复杂，而扩散炉简单廉价且可整批多片同时处理。</li>
+        <li><strong>存在工艺安全与带电问题：</strong>涉及数十至数百 kV 高压、剧毒气源（如 AsH₃、PH₃、BF₃），以及高能离子束轰击导致晶圆表面充电击穿薄栅氧的风险。</li>
+      </ol>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:20%;">对比项目（Slide 73）</th>
+              <th style="width:40%;">离子注入</th>
+              <th style="width:40%;">热扩散</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>物理本质/动力</strong></td><td>高能离子动能（5–500 keV），非平衡过程</td><td>高温 + 浓度梯度驱动，热平衡过程</td></tr>
+            <tr><td><strong>浓度与深度控制</strong></td><td>可分别独立控制，浓度不受固溶度限制，适合<strong>浅结</strong></td><td>相互耦合，受固溶度限制，适合<strong>深结</strong></td></tr>
+            <tr><td><strong>横向效应</strong></td><td>很小（适合 &lt;1 μm 先进线宽）</td><td>严重（横向约为纵向的 0.70–0.85 倍，线宽 &gt;3 μm）</td></tr>
+            <tr><td><strong>均匀性与温度</strong></td><td>波动约 ±1%；常温注入 + 低温/快速退火</td><td>波动约 5%–10%；高温约 1000 ℃</td></tr>
+            <tr><td><strong>掩蔽膜与损伤</strong></td><td>可用光刻胶、SiO₂、金属；<strong>晶格损伤大</strong></td><td>仅限 SiO₂ 等耐高温膜；几乎无晶格损伤</td></tr>
+            <tr><td><strong>设备成本与典型应用</strong></td><td>设备复杂昂贵；超大规模 CMOS 浅结制造</td><td>设备简单廉价；深结双极型/功率器件</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度原理讲解（知其所以然）</div>
+      <p><strong>为什么深亚微米 CMOS 之后，热扩散几乎完全被离子注入淘汰出局？</strong>看 Slide 73 里那个惊人的数字：热扩散是各向同性的，往下扩 1 μm，往左右两侧就会顺便钻进去 <strong>0.7～0.85 μm</strong>！现代芯片的 MOSFET 沟道长度只有几十甚至几纳米，如果用热扩散做源区和漏区，源漏横向一扩散直接就在栅极底下<strong>碰头短路（穿通 Punch-through）</strong>了！</p>
+      <p>此外，现代 CMOS 必须做<strong>“自对准硅栅”</strong>（直接拿多晶硅栅极当掩模往两侧垂直注入源漏）以及极其精准的<strong>阈值电压 V<sub>th</sub> 调节</strong>（每平方厘米精准掺入 10¹² 个硼原子，差一点 V<sub>th</sub> 就漂移），这两件事只有能量和剂量都能精确到 ±1% 的离子注入才能办到。</p>
+    </div>
+  </article>
+
+  <!-- ==================== 第 3 题 ==================== -->
+  <article class="q-card" id="q3">
+    <div class="q-header">
+      <div class="q-num">3</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-book">教材 p139 · 思考题 10</span>
+          <span class="badge badge-ppt">来源：第5章 掺杂工艺 · Slide 60、65–72</span>
+          <span class="badge badge-ext">含退火判定与逆退火机理补充</span>
+        </div>
+        <h2 class="q-title">为什么要在离子注入后进行热退火？退火温度由什么因素决定？为什么注入剂量会影响退火效果以及怎样判断退火效果？什么是逆退火现象？</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">📝 规范参考答案（手写交作业版）</div>
+
+      <p><strong>1. 为什么要在离子注入后进行热退火（Slide 67–69）：</strong></p>
+      <ul>
+        <li><strong>消除晶格损伤、恢复晶体结构：</strong>高能离子轰击在硅中产生大量空位、间隙原子、缺陷团甚至非晶层，会增加载流子散射、降低迁移率和少子寿命，并导致 PN 结反向漏电流剧增。热退火通过提供热能使间隙原子与空位复合、晶格重排恢复单晶结构。</li>
+        <li><strong>实现杂质电激活：</strong>刚注入的杂质原子大多数停留在无电活性的间隙位置，无法提供自由电子或空穴；退火使杂质原子迁移到晶格格点（替位位置），成为有效的施主或受主中心，实现电激活。</li>
+      </ul>
+
+      <p><strong>2. 退火温度由什么因素决定（Slide 65–66、69–72）：</strong></p>
+      <ul>
+        <li><strong>晶格损伤类型与是否形成非晶层：</strong>不同缺陷消除所需激活能不同（简单点缺陷约 200–400 ℃，非晶层固相外延再结晶约 550–600 ℃，而复杂的扩展缺陷/位错环往往需要 900–1000 ℃ 以上）；</li>
+        <li><strong>注入离子的种类与剂量：</strong>离子质量与剂量决定损伤严重程度及杂质的固溶度激活门槛；</li>
+        <li><strong>器件对热预算（杂质再分布）与结构耐温的限制：</strong>温度过高会导致杂质剧烈热扩散、破坏浅结（Slide 69），或损伤已有金属/介质层；因此需综合权衡“高激活率、低残留缺陷”与“抑制扩散”（先进制程采用 RTA / 尖峰 / 激光退火，以高温极短时间解耦该矛盾）。</li>
+      </ul>
+
+      <p><strong>3. 为什么注入剂量会影响退火效果？怎样判断退火效果？</strong></p>
+      <ul>
+        <li><strong>注入剂量影响退火效果的原因（Slide 65–66）：</strong>
+          <ul>
+            <li><strong>低剂量注入：</strong>仅产生孤立的点缺陷或少量无序区，晶格未非晶化，较容易在较低温度下修复；</li>
+            <li><strong>中剂量注入（低于非晶化临界剂量）：</strong>产生大量复杂的缺陷团与扩展缺陷，却不足以形成连续非晶层，反而<strong>最难彻底消除</strong>，需要更高退火温度，且硼注入在此区间易出现逆退火；</li>
+            <li><strong>高剂量注入（超过临界剂量）：</strong>整个注入区完全转变为连续非晶层，退火时能以深层完整单晶硅为籽晶发生<strong>固相外延（SPE）</strong>再结晶，在较低温度（~550–600 ℃）即可获得较高激活率；但若剂量超过该温度下的固溶度，过量杂质会析出成电中性团簇无法激活，且非晶/单晶交界处易残留射程末端（EOR）缺陷。</li>
+          </ul>
+        </li>
+        <li><strong>判断退火效果的方法：</strong>
+          <ul>
+            <li><strong>电学测试（核心）：</strong>① 用<strong>四探针法测方块电阻 R<sub>s</sub></strong>（激活越充分、损伤修复越好，方块电阻越低且均匀，Slide 60）；② 用<strong>霍尔效应测试</strong>测自由载流子面浓度和迁移率，计算<strong>电激活率</strong>（有效掺杂量 / 总注入剂量 × 100%，Slide 68）；③ 测 PN 结反向漏电流与 C-V 特性检验残留缺陷。</li>
+            <li><strong>微观结构与分布表征：</strong>利用透射电镜（TEM）、卢瑟福背散射（RBS）或拉曼光谱检查晶格损伤消除情况；用二次离子质谱（SIMS）检查退火后杂质分布与结深是否过度展宽。</li>
+          </ul>
+        </li>
+      </ul>
+
+      <p><strong>4. 什么是逆退火现象（Reverse Annealing）：</strong></p>
+      <p>逆退火现象主要发生在中低剂量<strong>硼（B）离子</strong>注入硅后的热退火过程中：在约 <strong>500～800 ℃（典型 600～800 ℃）</strong>的中温退火区间内，随着退火温度升高，原本处于晶格替位的硼原子与注入产生的硅自间隙原子（或点缺陷）相互作用，被“踢出”格点并结合形成电中性、无电活性的<strong>硼-间隙原子团簇（BICs）</strong>或缺陷复合体，导致<strong>有效载流子浓度（电激活率）不升反降、方块电阻反而升高</strong>的异常现象。当退火温度继续升高至 850～900 ℃ 以上时，这些团簇热解离，硼原子重新回到替位，激活率才再度大幅上升。</p>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度原理讲解（知其所以然）</div>
+      <div class="analogy">
+        <strong>直观类比（逆退火）：</strong>把替位激活想象成“让旅客（硼原子）都坐到座位（硅晶格格点）上”。低温刚升温（&lt;500 ℃）时，大家陆续找空座坐下，入座率上升；到了 600～800 ℃（<strong>逆退火区</strong>），车厢里乱跑的障碍物（硅自间隙原子）热运动加剧，反而把刚坐好的硼原子拉起来抱团打堆（形成非激活团簇 BICs），导致入座率离奇下降、电阻反而变大；直到温度飙到 900 ℃ 以上，团簇彻底被热能冲散，大家才全都乖乖坐回格点实现接近 100% 激活！
+      </div>
+
+      <div class="diagram-card">
+        <svg viewBox="0 0 700 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="硼离子注入退火激活率与逆退火现象三区示意图">
+          <!-- Zones shading -->
+          <rect x="64" y="28" width="180" height="142" fill="#f0fdf4"/>
+          <rect x="244" y="28" width="175" height="142" fill="#fef2f2"/>
+          <rect x="419" y="28" width="235" height="142" fill="#eff6ff"/>
+          <!-- Axes -->
+          <line x1="64" y1="170" x2="660" y2="170" stroke="#334155" stroke-width="1.8"/>
+          <line x1="64" y1="22" x2="64" y2="170" stroke="#334155" stroke-width="1.8"/>
+          <text x="655" y="190" text-anchor="end" font-size="11.5" fill="#334155" font-weight="600">退火温度 T (℃) →</text>
+          <text x="34" y="88" text-anchor="middle" font-size="11.5" fill="#334155" font-weight="600">电激活率</text>
+          <text x="34" y="104" text-anchor="middle" font-size="10.5" fill="#64748b">(载流子浓度)</text>
+          <!-- Zone labels -->
+          <text x="154" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">区域 I：低温恢复区</text>
+          <text x="154" y="61" text-anchor="middle" font-size="10.5" fill="#166534">&lt; 550 ℃</text>
+          <text x="331" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">区域 II：逆退火区</text>
+          <text x="331" y="61" text-anchor="middle" font-size="10.5" fill="#991b1b">~600–800 ℃（异常下降）</text>
+          <text x="536" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">区域 III：高温激活区</text>
+          <text x="536" y="61" text-anchor="middle" font-size="10.5" fill="#1e40af">&gt; 850–900 ℃</text>
+          <!-- Ticks -->
+          <text x="244" y="186" text-anchor="middle" font-size="11" fill="#475569">550℃</text>
+          <text x="419" y="186" text-anchor="middle" font-size="11" fill="#475569">800℃</text>
+          <text x="560" y="186" text-anchor="middle" font-size="11" fill="#475569">1000℃</text>
+          <!-- Curve: rises, dips in reverse annealing zone, then climbs to ~100% -->
+          <path d="M 76 158 C 130 148, 195 104, 246 98 C 288 94, 326 142, 368 140 C 415 138, 455 82, 515 62 C 555 50, 600 46, 642 45" fill="none" stroke="#c2410c" stroke-width="3.2"/>
+          <!-- Dip callout -->
+          <circle cx="362" cy="140" r="5" fill="#dc2626"/>
+          <text x="352" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">B 与间隙 Si 抱团失效</text>
+          <text x="590" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">团簇解离，充分替位激活</text>
+        </svg>
+        <div class="diagram-caption">图 2：中低剂量硼离子注入硅时的退火激活曲线与“逆退火”异常谷区示意图（【外部补充 / 通用原理】）</div>
+      </div>
+
+      <p><strong>为什么现代芯片厂普遍用 RTA / 尖峰退火 / 毫秒级激光退火（Slide 71–72）？</strong>因为传统炉管退火升温慢、保温几十分钟，不仅会让硅片在逆退火区磨蹭，更致命的是会把超浅源漏结扩散变深；而<strong>尖峰退火（&lt;1 s）和毫秒激光退火</strong>能在极短瞬间把温度轰到 1050–1300 ℃，一举跨越逆退火区实现超高激活率，又几乎不给杂质留下热扩散的时间（<code>√(Dt)</code> 极小）！</p>
+    </div>
+  </article>
+
+  <!-- ==================== 第 4 题 ==================== -->
+  <article class="q-card" id="q4">
+    <div class="q-header">
+      <div class="q-num">4</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-book">补充题 1 · 参考书 p147（计算题）</span>
+          <span class="badge badge-ppt">来源：第5章 掺杂工艺 · Slide 17、21–27</span>
+          <span class="badge badge-ext">含标准物理曲线查表参数</span>
+        </div>
+        <h2 class="q-title">在 Si 衬底上 975 ℃，30 min 预淀积磷，当衬底为 0.3 Ω·cm 的 p-Si，975 ℃ 时：① 求结深和杂质总量；② 若继续进行再分布，1100 ℃，50 min，求这时的结深和表面杂质浓度。</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">📝 规范参考答案（手写交作业版）</div>
+      <p><strong>解：</strong></p>
+
+      <div class="note-box">
+        <strong>查表 / 公式确定基础物理参数（标准硅工艺参数）：</strong><br>
+        ① <strong>衬底背景浓度 C<sub>B</sub>：</strong>由 300 K 硅电阻率—杂质浓度曲线（Irvin / Thurber 曲线），0.3 Ω·cm 的 p 型硅对应硼本底浓度 <strong>C<sub>B</sub> ≈ 6.0 × 10¹⁶ cm⁻³</strong>；<br>
+        ② <strong>975 ℃ 磷在硅中的固溶度 C<sub>s</sub>：</strong>查杂质在硅中的固溶度曲线，<strong>C<sub>s</sub> ≈ 8.5 × 10²⁰ cm⁻³</strong>；<br>
+        ③ <strong>磷在硅中的扩散系数 D：</strong>采用国内工艺教材标准阿伦尼乌斯参数（D₀ = 10.5 cm²/s，E<sub>a</sub> = 3.69 eV，k = 8.617×10⁻⁵ eV/K）：<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• T₁ = 975 ℃ = 1248.15 K 时，<strong>D₁ = 10.5·exp(−3.69 / (kT₁)) ≈ 1.32 × 10⁻¹⁴ cm²/s</strong>；<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• T₂ = 1100 ℃ = 1373.15 K 时，<strong>D₂ = 10.5·exp(−3.69 / (kT₂)) ≈ 3.01 × 10⁻¹³ cm²/s</strong>。
+      </div>
+
+      <div class="calc-step">
+        <p><strong>① 预淀积阶段（975 ℃，t₁ = 30 min = 1800 s）—— 恒定表面源扩散（余误差函数分布，Slide 21–22）：</strong></p>
+        <div class="calc-line">
+          特征扩散长度：√(D₁ t₁) = √(1.323 × 10⁻¹⁴ × 1800) cm = 4.88 × 10⁻⁶ cm = 0.0488 μm
+        </div>
+        <div class="calc-line">
+          <strong>（a）求结深 x<sub>j1</sub>：</strong>由 C(x<sub>j1</sub>, t₁) = C<sub>s</sub> · erfc(<span class="frac"><span class="num">x<sub>j1</sub></span><span class="den">2√(D₁ t₁)</span></span>) = C<sub>B</sub> 得：
+        </div>
+        <div class="calc-line">
+          erfc(<span class="frac"><span class="num">x<sub>j1</sub></span><span class="den">2√(D₁ t₁)</span></span>) = <span class="frac"><span class="num">C<sub>B</sub></span><span class="den">C<sub>s</sub></span></span>
+          = <span class="frac"><span class="num">6.0 × 10¹⁶</span><span class="den">8.5 × 10²⁰</span></span>
+          = 7.06 × 10⁻⁵
+        </div>
+        <div class="calc-line">
+          查余误差函数表得：z = erfc⁻¹(7.06 × 10⁻⁵) ≈ 2.81
+        </div>
+        <div class="calc-line">
+          x<sub>j1</sub> = 2 z √(D₁ t₁) = 2 × 2.81 × 0.0488 μm ≈ <span class="ans-highlight">0.274 μm</span>（2.74 × 10⁻⁵ cm）
+        </div>
+        <div class="calc-line">
+          <strong>（b）求杂质总量 Q：</strong>（Slide 22 公式）
+        </div>
+        <div class="calc-line">
+          Q = 2 C<sub>s</sub> √(<span class="frac"><span class="num">D₁ t₁</span><span class="den">π</span></span>) = 1.128 × 8.5 × 10²⁰ × 4.88 × 10⁻⁶
+          ≈ <span class="ans-highlight">4.68 × 10¹⁵ cm⁻²</span>
+        </div>
+      </div>
+
+      <div class="calc-step">
+        <p><strong>② 再分布 / 主扩散阶段（1100 ℃，t₂ = 50 min = 3000 s）—— 限定表面源扩散（高斯分布，Slide 24–27）：</strong></p>
+        <div class="calc-line">
+          D₂ t₂ = 3.006 × 10⁻¹³ × 3000 = 9.02 × 10⁻¹⁰ cm²，√(D₂ t₂) = 3.00 × 10⁻⁵ cm = 0.300 μm
+        </div>
+        <div class="calc-line" style="font-size:14.5px; color:#475569;">
+          （检验：D₂ t₂ / (D₁ t₁) ≈ 37.9 ≫ 1，满足预淀积薄层近似，再分布按高斯函数分布计算）
+        </div>
+        <div class="calc-line">
+          <strong>（a）求再分布后表面杂质浓度 C′<sub>s</sub>：</strong>（Slide 24、27 公式）
+        </div>
+        <div class="calc-line">
+          C′<sub>s</sub> = <span class="frac"><span class="num">Q</span><span class="den">√(π D₂ t₂)</span></span>
+          = <span class="frac"><span class="num">4.68 × 10¹⁵</span><span class="den">1.7725 × 3.00 × 10⁻⁵</span></span>
+          ≈ <span class="ans-highlight">8.80 × 10¹⁹ cm⁻³</span>
+        </div>
+        <div class="calc-line">
+          <strong>（b）求再分布后结深 x<sub>j2</sub>：</strong>（Slide 25 公式）
+        </div>
+        <div class="calc-line">
+          x<sub>j2</sub> = 2 √[ D₂ t₂ · ln(<span class="frac"><span class="num">C′<sub>s</sub></span><span class="den">C<sub>B</sub></span></span>) ]
+          = 2 × 0.300 μm × √[ ln(<span class="frac"><span class="num">8.80 × 10¹⁹</span><span class="den">6.0 × 10¹⁶</span></span>) ]
+        </div>
+        <div class="calc-line">
+          = 0.600 × √(ln 1467) = 0.600 × √7.291 ≈ <span class="ans-highlight">1.62 μm</span>
+        </div>
+      </div>
+
+      <p><strong>答：</strong>① 预淀积后结深 <strong>x<sub>j1</sub> ≈ 0.274 μm</strong>，杂质总量 <strong>Q ≈ 4.68 × 10¹⁵ cm⁻²</strong>；② 再分布后表面杂质浓度 <strong>C′<sub>s</sub> ≈ 8.80 × 10¹⁹ cm⁻³</strong>，结深 <strong>x<sub>j2</sub> ≈ 1.62 μm</strong>。</p>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度原理讲解（知其所以然）</div>
+      <div class="analogy">
+        <strong>直观类比（两步法热扩散）：</strong>第一步<strong>预淀积（恒定源）</strong>像“开着水龙头把一层浅水铺在海绵表面”，表面浓度始终顶在固溶度天花板（8.5×10²⁰）上，精准控制总水量 Q；第二步<strong>再分布（限定源）</strong>像“关掉水龙头、把海绵放进高温烤箱”，总水量 Q 不再增加（曲线下面积守恒！），水往海绵深处继续渗，于是<strong>表面变干（浓度掉了一个数量级到 8.8×10¹⁹）、湿润深度大幅加深（结深从 0.27 μm 推进到 1.62 μm）</strong>！
+      </div>
+
+      <div class="diagram-card">
+        <svg viewBox="0 0 720 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="预淀积余误差分布与再分布高斯分布对比">
+          <!-- Axes -->
+          <line x1="72" y1="184" x2="670" y2="184" stroke="#334155" stroke-width="1.8"/>
+          <line x1="72" y1="22" x2="72" y2="184" stroke="#334155" stroke-width="1.8"/>
+          <text x="666" y="204" text-anchor="end" font-size="11.5" fill="#334155" font-weight="600">深度 x (μm) →</text>
+          <text x="36" y="96" text-anchor="middle" font-size="11.5" fill="#334155" font-weight="600">对数浓度</text>
+          <text x="36" y="112" text-anchor="middle" font-size="10.5" fill="#64748b">log C(x)</text>
+
+          <!-- Background doping CB line -->
+          <line x1="72" y1="146" x2="650" y2="146" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6,4"/>
+          <text x="646" y="140" text-anchor="end" font-size="11.5" font-weight="700" fill="#475569">p-Si 衬底本底浓度 CB ≈ 6.0×10¹⁶ cm⁻³</text>
+
+          <!-- Predep curve (erfc): starts at Cs=8.5e20, drops quickly to CB at xj1=0.274um -->
+          <path d="M 72 34 C 102 38, 128 84, 152 146 L 164 176" fill="none" stroke="#2563eb" stroke-width="3"/>
+          <circle cx="72" cy="34" r="4.5" fill="#2563eb"/>
+          <text x="80" y="34" font-size="11.5" font-weight="700" fill="#1d4ed8">① 预淀积表面 Cs = 8.5×10²⁰ (erfc)</text>
+          <circle cx="152" cy="146" r="4.5" fill="#2563eb"/>
+          <line x1="152" y1="146" x2="152" y2="184" stroke="#2563eb" stroke-dasharray="3,2"/>
+          <text x="152" y="200" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">xj1 ≈ 0.27 μm</text>
+
+          <!-- Drive-in curve (Gaussian): starts lower at Cs'=8.8e19, spreads deep to xj2=1.62um -->
+          <path d="M 72 68 C 210 70, 380 100, 520 146 L 595 178" fill="none" stroke="#c2410c" stroke-width="3"/>
+          <circle cx="72" cy="68" r="4.5" fill="#c2410c"/>
+          <text x="236" y="78" font-size="11.5" font-weight="700" fill="#c2410c">② 再分布表面 C′s = 8.8×10¹⁹ (Gaussian)</text>
+          <circle cx="520" cy="146" r="4.5" fill="#c2410c"/>
+          <line x1="520" y1="146" x2="520" y2="184" stroke="#c2410c" stroke-dasharray="3,2"/>
+          <text x="520" y="200" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c2410c">xj2 ≈ 1.62 μm</text>
+
+          <!-- Conservation note -->
+          <rect x="278" y="96" width="212" height="32" rx="6" fill="#fff7ed" stroke="#fdba74"/>
+          <text x="384" y="116" text-anchor="middle" font-size="11.5" font-weight="700" fill="#9a3412">总量守恒 Q ≈ 4.68×10¹⁵ cm⁻²</text>
+        </svg>
+        <div class="diagram-caption">图 3：磷两步热扩散（975 ℃ 预淀积 → 1100 ℃ 再分布）浓度分布演化示意图（对照第 5 章 Slide 21、24、27）</div>
+      </div>
+
+      <div class="pitfall-box">
+        <strong>⚠️ 做题核对提示（非常重要！）：</strong>
+        <ol style="margin-bottom:0;">
+          <li><strong>查表读数差异说明：</strong>不同教材（如王蔚参考书附录曲线 vs Sze 本征扩散模型 <code>D₀ = 3.85 cm²/s, E<sub>a</sub> = 3.66 eV</code>）查得的 D₁、D₂、C<sub>s</sub>、C<sub>B</sub> 读数可能略有出入（例如按 Sze 本征值算得 D₁ ≈ 6.4×10⁻¹⁵、D₂ ≈ 1.42×10⁻¹³，对应 x<sub>j1</sub> ≈ 0.19 μm、Q ≈ 3.26×10¹⁵、C′<sub>s</sub> ≈ 8.9×10¹⁹、x<sub>j2</sub> ≈ 1.12 μm）。<strong>手写作业时把查表来源写清、公式和每一步代入完整写出即可拿满过程分！</strong></li>
+          <li><strong>时间单位一定要换算成秒（s）！</strong>扩散系数 D 单位是 <code>cm²/s</code>，所以 <code>30 min = 1800 s</code>、<code>50 min = 3000 s</code>，千万别直接把 30 和 50 乘进去！</li>
+          <li><strong>注意是自然对数 ln 不是常用对数 lg！</strong>高斯结深公式里是 <code>ln(C′<sub>s</sub> / C<sub>B</sub>)</code>，按计算器时别按成 <code>log₁₀</code>。</li>
+        </ol>
+      </div>
+    </div>
+  </article>
+
+  <footer>
+    《集成电路制造与封装》第 4 次作业答案与讲解 · 严格对照课程 PPT（第 5 章 掺杂工艺）与参考书整理
+  </footer>
+</main>
+
+<script>
+  function toggleAnswerOnly() {
+    document.body.classList.toggle('answer-only');
+    const btn = document.getElementById('toggleModeBtn');
+    const isOnly = document.body.classList.contains('answer-only');
+    btn.classList.toggle('active', isOnly);
+    btn.textContent = isOnly ? '恢复：答案 + 深度讲解' : '仅看手写答案模式';
+  }
+</script>
+</body>
+</html>
