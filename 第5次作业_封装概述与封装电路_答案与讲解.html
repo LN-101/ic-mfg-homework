@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第5次作业（封装概述+封装电路）· 参考答案与深度讲解</title>
+  <style>
+    :root {
+      --bg: #f8f7fc;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --text: #1e293b;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --primary: #5b21b6;
+      --primary-dark: #3b0764;
+      --primary-soft: #f5f3ff;
+      --primary-border: #ddd6fe;
+      --answer-bg: #f0fdf4;
+      --answer-border: #bbf7d0;
+      --answer-accent: #15803d;
+      --explain-bg: #faf8ff;
+      --explain-border: #ddd6fe;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --pitfall-bg: #fef2f2;
+      --pitfall-border: #fecaca;
+      --pitfall-text: #991b1b;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 15.5px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+    }
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: all 0.15s ease;
+    }
+    .nav-links a:hover {
+      color: var(--primary);
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+    }
+    .nav-links a.home-link {
+      background: var(--primary-dark);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+    .nav-links a.home-link:hover { opacity: 0.9; }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      cursor: pointer;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: #ede9fe; }
+    .btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 26px auto 60px;
+      padding: 0 20px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #2e1065 0%, #5b21b6 54%, #1d4ed8 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 28px rgba(91, 33, 182, 0.22);
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 26px;
+      line-height: 1.3;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 22px;
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.92);
+      margin-top: 12px;
+    }
+    .hero-tip {
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.13);
+      border-left: 3px solid #c4b5fd;
+      border-radius: 8px;
+      font-size: 13.5px;
+    }
+
+    .part-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 28px 0 16px;
+    }
+    .part-divider span {
+      background: var(--primary);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .part-divider::after {
+      content: "";
+      flex: 1;
+      height: 1.5px;
+      background: linear-gradient(90deg, var(--primary-border), transparent);
+    }
+
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 72px;
+    }
+    .q-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .q-num {
+      flex-shrink: 0;
+      min-width: 46px;
+      height: 36px;
+      padding: 0 8px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+    .q-title-wrap { flex: 1; }
+    .q-source-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 6px;
+    }
+    .badge-book { background: #f1f5f9; color: #334155; }
+    .badge-ppt { background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe; }
+    .badge-ext { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+    .q-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.45;
+    }
+
+    .box {
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-top: 14px;
+    }
+    .box-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+    .answer-box {
+      background: var(--answer-bg);
+      border: 1px solid var(--answer-border);
+    }
+    .answer-box .box-title { color: var(--answer-accent); }
+
+    .explain-box {
+      background: var(--explain-bg);
+      border: 1px solid var(--explain-border);
+    }
+    .explain-box .box-title { color: var(--primary-dark); }
+
+    .pitfall-box {
+      background: var(--pitfall-bg);
+      border: 1px solid var(--pitfall-border);
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-top: 12px;
+      font-size: 14.5px;
+    }
+    .pitfall-box strong { color: var(--pitfall-text); }
+
+    .note-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      padding: 11px 15px;
+      border-radius: 10px;
+      margin: 10px 0;
+      font-size: 14px;
+      color: #78350f;
+    }
+
+    .analogy {
+      background: #ffffff;
+      border-left: 4px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 12px;
+      font-size: 14.8px;
+      color: #334155;
+    }
+
+    ul, ol {
+      margin: 6px 0 10px;
+      padding-left: 22px;
+    }
+    li { margin-bottom: 6px; }
+    p { margin: 6px 0 10px; }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.2px;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #ede9fe;
+      color: #2e1065;
+      font-weight: 700;
+    }
+    tr:nth-child(even) td { background: #fafafe; }
+
+    .formula-bar {
+      background: #fff;
+      border: 1px solid #ddd6fe;
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin: 10px 0;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 16.5px;
+      color: #0f172a;
+      text-align: center;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+      font-size: 0.92em;
+      line-height: 1.15;
+    }
+    .frac .num {
+      border-bottom: 1.5px solid #0f172a;
+      padding: 0 5px 2px;
+    }
+    .frac .den {
+      padding: 2px 5px 0;
+    }
+
+    .diagram-card {
+      background: #fff;
+      border: 1px solid #ddd6fe;
+      border-radius: 10px;
+      padding: 14px;
+      margin: 14px 0;
+      text-align: center;
+    }
+    .diagram-card svg {
+      max-width: 100%;
+      height: auto;
+    }
+    .diagram-caption {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-top: 8px;
+    }
+
+    .ext-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      padding: 0 6px;
+      border-radius: 4px;
+      margin-right: 4px;
+    }
+
+    code {
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.92em;
+      color: #3b0764;
+    }
+
+    body.answer-only .explain-box { display: none; }
+
+    footer {
+      text-align: center;
+      color: var(--text-light);
+      font-size: 13px;
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 640px) {
+      body { font-size: 15px; }
+      .topbar { padding: 8px 12px; }
+      .topbar-inner { gap: 8px; }
+      .nav-links { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; max-width: 100%; }
+      .nav-links a { flex-shrink: 0; font-size: 12.5px; padding: 4px 9px; }
+      .controls { width: 100%; justify-content: flex-end; }
+      .container { margin: 14px auto 40px; padding: 0 12px; }
+      .hero { padding: 20px 18px; border-radius: 14px; }
+      .hero h1 { font-size: 20px; }
+      .q-card { padding: 16px 15px; border-radius: 12px; }
+      .q-header { gap: 10px; }
+      .q-num { min-width: 40px; height: 30px; font-size: 13.5px; }
+      .q-title { font-size: 16.5px; }
+      .box { padding: 13px 14px; }
+      .table-wrap { -webkit-overflow-scrolling: touch; }
+      th, td { padding: 7px 9px; font-size: 13.5px; }
+    }
+
+    @media print {
+      .topbar { display: none; }
+      body { background: #fff; font-size: 13.5px; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .q-card { box-shadow: none; break-inside: avoid; }
+      .hero { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="nav-links">
+      <a class="home-link" href="./index.html">← 作业总览</a>
+      <a href="#q1-1">1-1</a>
+      <a href="#q1-2">1-2</a>
+      <a href="#q1-3">1-3</a>
+      <a href="#q1-4">1-4</a>
+      <a href="#q2-1">2-1</a>
+      <a href="#q2-2">2-2</a>
+      <a href="#q2-3">2-3</a>
+      <a href="#q2-4">2-4</a>
+    </nav>
+    <div class="controls">
+      <button id="toggleModeBtn" class="btn" onclick="toggleAnswerOnly()">仅看手写答案模式</button>
+      <button class="btn" onclick="window.print()">打印 / 导出 PDF</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <span class="hero-tag">《集成电路封装与测试技术》· 封测第 1 次作业（课程总第 5 次作业）</span>
+    <h1>第 5 次作业：封装概述 + 封装电路设计原理</h1>
+    <div class="hero-meta">
+      <span>📚 教材：刘胜主编《集成电路封装与测试技术》（高教社，2025.12 / 2026，“101 计划”核心教材）</span>
+      <span>📝 题目范围：第一章 1-1 ~ 1-4（p21）+ 第二章 2-1 ~ 2-4（p48），共 8 题</span>
+    </div>
+    <div class="hero-tip">
+      <strong>使用说明：</strong>点击右上角 <strong>「仅看手写答案模式」</strong> 可一键隐藏深度原理讲解与示意图，获得清爽精炼、可直接整理抄写的标准答案版；恢复完整模式则可结合原生矢量图示、数模电桥梁与易错点彻底吃透考点。<em>（注：教材 p21 第 1-5 题与 p48 第 2-5 题本次作业未布置。）</em>
+    </div>
+  </section>
+
+  <!-- ==================== 第一部分：第一章 ==================== -->
+  <div class="part-divider">
+    <span>第一部分 · 第一章《集成电路封装概述》（教材 p21：1-1 ~ 1-4）</span>
+  </div>
+
+  <!-- Q1-1 -->
+  <article class="q-card" id="q1-1">
+    <div class="q-header">
+      <div class="q-num">1-1</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-book">教材 p21 · 练习与思考 1-1</span>
+          <span class="badge badge-ppt">对照：封测第 1 章 Slide 9–11</span>
+        </div>
+        <h2 class="q-title">集成电路封装的基本功能是什么？</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">✅ 参考答案（可直接用于手写作业）</div>
+      <p>集成电路封装是为裸芯片（Die）提供物理支撑、电气互连与环境隔离的核心技术体系，其<strong>四大基本功能</strong>如下：</p>
+      <ol>
+        <li><strong>供电（电源分配）：</strong>将芯片引脚通过封装内部的金属布线、焊球或电源网络与芯片内部电路相连，把外部稳定电源高效、低损耗地输送到芯片内部。</li>
+        <li><strong>信号分配（电气互连）：</strong>通过微细金属引线、凸点、重布线层（RDL）或导电柱等互连结构，将芯片内部微米级焊盘与外部 PCB 引脚/接口相连，形成稳定可靠的信号传输通道。</li>
+        <li><strong>热管理（散热）：</strong>及时导出芯片工作时产生的大量热量；通过优化封装结构、选用高导热材料、增大散热面积或结合主动/被动散热方案，控制芯片结温，防止过热导致性能退化或热失效。</li>
+        <li><strong>保护（机械与环境防护）：</strong>为精密脆弱的裸芯片构建安全密闭的外壳环境，隔离外界湿气、灰尘、化学腐蚀、机械冲击振动及电磁干扰，保障芯片在复杂或极端工作环境下长期稳定运行。</li>
+      </ol>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度原理讲解（知其所以然）</div>
+      <div class="analogy">
+        <strong>直观理解（为什么裸芯片不能直接焊在主板上？）：</strong>刚切出来的裸硅芯片薄如纸片（往往不到 100 μm）、一捏就碎，而且芯片表面焊盘间距只有几十微米，而电脑主板（PCB）焊盘间距在毫米量级——两者尺寸相差 1～2 个数量级！封装就像给精密大脑穿上<strong>“防弹宇航服 + 散热背心 + 尺寸转接插排”</strong>：既把微观世界“放大转接”到宏观 PCB，又负责供电、通信、散热和保命。
+      </div>
+
+      <div class="diagram-card">
+        <svg viewBox="0 0 740 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="集成电路封装四大核心功能示意图">
+          <defs>
+            <marker id="arrV" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#5b21b6"/>
+            </marker>
+            <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+            </marker>
+          </defs>
+          <!-- Outer package shell -->
+          <rect x="215" y="48" width="310" height="142" rx="14" fill="#f5f3ff" stroke="#5b21b6" stroke-width="2.2"/>
+          <text x="370" y="70" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4c1d95">封装外壳 / 塑封体（④ 机械与环境防护）</text>
+          <!-- Heat spreader -->
+          <rect x="275" y="80" width="190" height="22" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="370" y="95" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991b1b">高导热盖板 / TIM 散热路径</text>
+          <!-- Silicon Die -->
+          <rect x="305" y="108" width="130" height="36" rx="5" fill="#1e293b"/>
+          <text x="370" y="130" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">裸芯片 (Silicon Die)</text>
+          <!-- Substrate & Bumps -->
+          <rect x="245" y="154" width="250" height="20" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+          <text x="370" y="168" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">封装基板内部布线（供电网络 + 信号通道）</text>
+          <!-- Solder balls -->
+          <g fill="#64748b">
+            <circle cx="270" cy="195" r="5"/><circle cx="295" cy="195" r="5"/><circle cx="320" cy="195" r="5"/>
+            <circle cx="345" cy="195" r="5"/><circle cx="370" cy="195" r="5"/><circle cx="395" cy="195" r="5"/>
+            <circle cx="420" cy="195" r="5"/><circle cx="445" cy="195" r="5"/><circle cx="470" cy="195" r="5"/>
+          </g>
+          <rect x="225" y="201" width="290" height="16" rx="3" fill="#e2e8f0" stroke="#475569"/>
+          <text x="370" y="213" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">外部印制电路板 (PCB)</text>
+
+          <!-- 4 Function Callouts -->
+          <!-- Top: Heat -->
+          <line x1="340" y1="80" x2="340" y2="26" stroke="#dc2626" stroke-width="2" marker-end="url(#arrR)"/>
+          <line x1="370" y1="80" x2="370" y2="26" stroke="#dc2626" stroke-width="2" marker-end="url(#arrR)"/>
+          <line x1="400" y1="80" x2="400" y2="26" stroke="#dc2626" stroke-width="2" marker-end="url(#arrR)"/>
+          <rect x="260" y="4" width="220" height="22" rx="6" fill="#fef2f2" stroke="#fca5a5"/>
+          <text x="370" y="19" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">③ 热管理：迅速导出高密度热量</text>
+
+          <!-- Left: Power -->
+          <rect x="14" y="96" width="166" height="58" rx="8" fill="#f0fdf4" stroke="#86efac"/>
+          <text x="97" y="117" text-anchor="middle" font-size="12.5" font-weight="700" fill="#166534">① 供电 (Power)</text>
+          <text x="97" y="137" text-anchor="middle" font-size="11.5" fill="#334155">低阻抗输送 Vdd / GND</text>
+          <line x1="180" y1="125" x2="242" y2="162" stroke="#5b21b6" stroke-width="1.8" marker-end="url(#arrV)"/>
+
+          <!-- Right: Signal -->
+          <rect x="560" y="96" width="166" height="58" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+          <text x="643" y="117" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">② 信号分配 (I/O)</text>
+          <text x="643" y="137" text-anchor="middle" font-size="11.5" fill="#334155">微米焊盘 ↔ 毫米 PCB</text>
+          <line x1="560" y1="125" x2="498" y2="162" stroke="#5b21b6" stroke-width="1.8" marker-end="url(#arrV)"/>
+        </svg>
+        <div class="diagram-caption">图 1：集成电路封装的四大核心功能（供电、信号分配、热管理、保护）与结构对应关系（对照第 1 章 Slide 10）</div>
+      </div>
+
+      <p><strong>与数模电及后文课程的桥梁：</strong>这四大功能恰好对应整门《封装与测试》课程的核心章节——<strong>供电 &amp; 信号分配</strong>对应第 2 章（SI 信号完整性、PI 电源完整性、EMI）；<strong>机械与环境防护</strong>对应第 3 章（封装可靠性与失效分析）；<strong>热管理</strong>对应第 4 章（热阻网络与散热冷却技术）！</p>
+    </div>
+  </article>
+
+  <!-- Q1-2 -->
+  <article class="q-card" id="q1-2">
+    <div class="q-header">
+      <div class="q-num">1-2</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-book">教材 p21 · 练习与思考 1-2</span>
+          <span class="badge badge-ppt">对照：封测第 1 章 Slide 23–24</span>
+        </div>
+        <h2 class="q-title">什么是 SiP？SiP 的优势有哪些？</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">✅ 参考答案（可直接用于手写作业）</div>
+      <p><strong>1. SiP 的定义：</strong></p>
+      <p><strong>SiP（System in a Package，系统级封装）</strong>是指将多个具有不同功能的有源芯片（如处理器、存储器、传感器、射频芯片等）以及无源元件，根据应用需求及封装层数，通过二维并排或三维堆叠方式<strong>集成在同一个封装体内</strong>，从而形成一个完整集成化电子系统的先进封装技术。</p>
+      <p><strong>2. SiP 的主要优势：</strong></p>
+      <ol>
+        <li><strong>集成度大幅提升（小型化与轻量化）：</strong>通过高密度互连和三维垂直堆叠，显著压缩系统体积与重量，提高空间利用率。</li>
+        <li><strong>系统性能显著优化：</strong>缩短不同功能芯片间的互连路径，大幅降低寄生电阻、电感与电容，从而减少信号传输延迟、损耗与噪声，实现高速低功耗通信。</li>
+        <li><strong>良好的成本效益：</strong>在大批量生产中减少分立元件数量与板级组装环节，降低系统整体制造及维护成本；同时允许各模块采用各自最经济的成熟工艺节点（异构集成），避免单一大芯片良率偏低的问题。</li>
+        <li><strong>极高的设计灵活性与开发周期优势：</strong>可按需定制组合不同功能、不同材料与不同工艺节点的芯片及元件，快速响应 5G、物联网、汽车电子、AI 等多样化市场需求。</li>
+      </ol>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度原理讲解（知其所以然）</div>
+      <div class="analogy">
+        <strong>直观对比（SiP vs SoC）：</strong>
+        <ul>
+          <li><strong>SoC（片上系统，System on Chip）</strong>像是“找一位顶级木雕大师，在一整块珍贵木料上把CPU、内存、射频、模拟电路全雕出来”——一旦其中某个射频小模块雕坏了，整块木料报废，而且最先进 3 nm 工艺并不适合做模拟/射频/大电容。</li>
+          <li><strong>SiP（系统级封装，System in a Package）</strong>像是“让各领域专家分别造出最划算、最成熟的独立芯片（CPU 用 3 nm、模拟用 28 nm、传感器用 MEMS 工艺），最后通过高密度封装把它们装进同一个‘精装盒子’里用微凸点/TSV 紧密连成一体”——既有系统级紧凑度，又兼顾良率、成本与研发速度！</li>
+        </ul>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>对比维度</th>
+              <th>SoC（片上系统）</th>
+              <th>SiP（系统级封装）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>集成层级</strong></td>
+              <td>单颗硅晶圆芯片级集成（同一工艺节点）</td>
+              <td>封装体级集成（支持多工艺、多材料<strong>异构集成</strong>）</td>
+            </tr>
+            <tr>
+              <td><strong>研发周期与灵活性</strong></td>
+              <td>流片周期长、改版代价极高</td>
+              <td>可复用成熟芯片/芯粒，设计灵活、上市快</td>
+            </tr>
+            <tr>
+              <td><strong>良率与成本</strong></td>
+              <td>芯片面积越大，单颗良率越低、成本剧增</td>
+              <td>各芯片独立测试筛选（KGD），综合良率与性价比高</td>
+            </tr>
+            <tr>
+              <td><strong>工程挑战（Slide 24）</strong></td>
+              <td>先进光刻/工艺微缩逼近物理极限</td>
+              <td>高密度互连（需 TSV/微凸点）、测试复杂、高热流密度散热</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </article>
+
+  <!-- Q1-3 -->
+  <article class="q-card" id="q1-3">
+    <div class="q-header">
+      <div class="q-num">1-3</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-book">教材 p21 · 练习与思考 1-3</span>
+          <span class="badge badge-ppt">对照：封测第 1 章 Slide 25–31 &amp; 制造第 1 章 Slide 6、11</span>
+        </div>
+        <h2 class="q-title">简述集成电路的制造流程。</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">✅ 参考答案（可直接用于手写作业）</div>
+      <p>集成电路的完整制造流程可分为<strong>前道芯片制造（晶圆制造）</strong>与<strong>后道封装测试</strong>两大部分，按先后顺序主要包括以下四个核心阶段：</p>
+      <ol>
+        <li><strong>集成电路设计与掩模制作：</strong>根据系统指标完成电路架构、逻辑/电路设计、版图绘制及仿真验证（DRC/LVS），并生成用于光刻的掩模版（Mask）。</li>
+        <li><strong>晶圆制备与前道芯片制造（晶圆加工）：</strong>
+          <ul>
+            <li>将高纯多晶硅经直拉法（CZ）等生长为单晶硅锭，经切片、研磨、抛光制得硅晶圆（Wafer）。</li>
+            <li>在超净间内通过反复循环执行<strong>薄膜沉积/热氧化、光刻、刻蚀、掺杂（热扩散/离子注入）、退火热处理、金属化与化学机械抛光（CMP）</strong>等数百道工艺，在晶圆上构建晶体管器件（前道 FEOL）和多层金属互连结构（后道 BEOL）。</li>
+          </ul>
+        </li>
+        <li><strong>晶圆中测（CP，Chip Probing）：</strong>在晶圆切割前，利用探针台逐一检测每颗裸芯片的电学功能，剔除不良芯片，避免失效芯片流入封装环节造成浪费。</li>
+        <li><strong>封装与成品测试（后道工序）：</strong>
+          <ul>
+            <li><strong>封装工艺：</strong>传统封装依次包括<strong>背面研磨</strong>（减薄抛光）→ <strong>晶圆切割</strong>（沿划片槽分离成单颗裸芯片）→ <strong>芯片贴装</strong>（固定到基板或引线框架）→ <strong>引线键合</strong>（球焊/楔焊实现电气互连；先进封装则采用倒装凸点、RDL、TSV 等）→ <strong>模塑成型</strong>（环氧树脂塑封保护）等步骤。</li>
+            <li><strong>成品终测（FT，Final Test）：</strong>对封装好的芯片进行全面电性能测试、环境与可靠性筛选，合格品打标包装出厂。</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度原理讲解（知其所以然）</div>
+      <div class="analogy">
+        <strong>全局视野（把《制造》与《封测》两本书拼成完整拼图）：</strong>前道制造（Foundry，如台积电/中芯国际）负责“把晶体管和电路刻在圆盘硅片上”；后道封测（OSAT，如长电/通富/日月光）负责“把圆盘切成一颗颗芯片、穿上盔甲、接出引脚并逐个质检”。两道大工序之间用<strong>晶圆中测（CP）</strong>把关，出厂前用<strong>成品终测（FT）</strong>兜底！
+      </div>
+
+      <div class="diagram-card">
+        <svg viewBox="0 0 760 195" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="集成电路全流程示意图">
+          <defs>
+            <marker id="arrFlow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+            </marker>
+          </defs>
+          <!-- Top Band Labels -->
+          <rect x="14" y="10" width="378" height="24" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+          <text x="203" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">前段：芯片设计与晶圆制造（前道工序）</text>
+          <rect x="404" y="10" width="342" height="24" rx="6" fill="#f5f3ff" stroke="#c4b5fd"/>
+          <text x="575" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">后段：测试与封装（后道工序）</text>
+
+          <!-- 5 Stages -->
+          <rect x="14" y="48" width="122" height="72" rx="10" fill="#fff" stroke="#3b82f6" stroke-width="1.8"/>
+          <text x="75" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">1. IC 设计</text>
+          <text x="75" y="92" text-anchor="middle" font-size="11" fill="#475569">电路/版图仿真</text>
+          <text x="75" y="108" text-anchor="middle" font-size="11" fill="#475569">掩模版制作</text>
+
+          <line x1="136" y1="84" x2="158" y2="84" stroke="#475569" stroke-width="1.8" marker-end="url(#arrFlow)"/>
+
+          <rect x="162" y="48" width="230" height="72" rx="10" fill="#fff" stroke="#2563eb" stroke-width="1.8"/>
+          <text x="277" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">2. 晶圆制备与芯片制造</text>
+          <text x="277" y="90" text-anchor="middle" font-size="11" fill="#475569">单晶硅片 → 氧化/沉积 → 光刻 → 刻蚀</text>
+          <text x="277" y="106" text-anchor="middle" font-size="11" fill="#475569">→ 掺杂/退火 → 金属化/CMP 循环</text>
+
+          <line x1="392" y1="84" x2="414" y2="84" stroke="#475569" stroke-width="1.8" marker-end="url(#arrFlow)"/>
+
+          <rect x="418" y="48" width="88" height="72" rx="10" fill="#fff" stroke="#7c3aed" stroke-width="1.8"/>
+          <text x="462" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#4c1d95">3. 中测</text>
+          <text x="462" y="92" text-anchor="middle" font-size="11" fill="#475569">晶圆级 CP</text>
+          <text x="462" y="108" text-anchor="middle" font-size="11" fill="#475569">筛除坏片</text>
+
+          <line x1="506" y1="84" x2="528" y2="84" stroke="#475569" stroke-width="1.8" marker-end="url(#arrFlow)"/>
+
+          <rect x="532" y="48" width="114" height="72" rx="10" fill="#f5f3ff" stroke="#5b21b6" stroke-width="2"/>
+          <text x="589" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#3b0764">4. 芯片封装</text>
+          <text x="589" y="92" text-anchor="middle" font-size="11" fill="#475569">减薄/划片/贴装</text>
+          <text x="589" y="108" text-anchor="middle" font-size="11" fill="#475569">键合或先进互连</text>
+
+          <line x1="646" y1="84" x2="664" y2="84" stroke="#475569" stroke-width="1.8" marker-end="url(#arrFlow)"/>
+
+          <rect x="668" y="48" width="78" height="72" rx="10" fill="#fff" stroke="#15803d" stroke-width="1.8"/>
+          <text x="707" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">5. 终测</text>
+          <text x="707" y="92" text-anchor="middle" font-size="11" fill="#475569">成品 FT</text>
+          <text x="707" y="108" text-anchor="middle" font-size="11" fill="#475569">交付用户</text>
+
+          <!-- Sub-box expanding packaging steps -->
+          <rect x="162" y="138" width="584" height="44" rx="8" fill="#faf5ff" stroke="#d8b4fe" stroke-dasharray="4,3"/>
+          <text x="454" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b21b6">传统封装 5 步核心细化（封测第 1 章 Slide 26–31）</text>
+          <text x="454" y="174" text-anchor="middle" font-size="11.5" fill="#334155">① 背面研磨（粗磨-精磨-抛光） → ② 晶圆切割（金刚石划片） → ③ 芯片贴装（导电胶/共晶/焊料） → ④ 引线键合（球焊/楔焊） → ⑤ 模塑保护</text>
+        </svg>
+        <div class="diagram-caption">图 2：集成电路从设计、晶圆制造到封装测试的完整工艺流程（对照制造第 1 章 Slide 6、11 与封测第 1 章 Slide 26–31）</div>
+      </div>
+
+      <div class="pitfall-box">
+        <strong>⚠️ 答题要点提示：</strong>这道题虽然出在《封装与测试》第一章，但问的是“集成电路的制造流程”而不仅是“封装流程”，所以<strong>既要写出全局 4 大环节（设计 → 晶圆前道制造 → 中测 CP → 封装与终测 FT），又要展开本门课重点学的传统封装 5 步（背磨、切割、贴装、键合、模塑）</strong>，这样无论阅卷标准偏全局还是偏封装都能拿满分！
+      </div>
+    </div>
+  </article>
+
+  <!-- Q1-4 -->
+  <article class="q-card" id="q1-4">
+    <div class="q-header">
+      <div class="q-num">1-4</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-book">教材 p21 · 练习与思考 1-4</span>
+          <span class="badge badge-ppt">对照：封测第 1 章 Slide 20–21、32–37</span>
+        </div>
+        <h2 class="q-title">先进封装的四个主要要素是什么？分析先进封装相比传统封装的优势。</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">✅ 参考答案（可直接用于手写作业）</div>
+      <p><strong>1. 先进封装的四个主要要素</strong>（只要满足以下四要素之一，即可被称为先进封装）：</p>
+      <ol>
+        <li><strong>凸点技术（Bump）：</strong>包括 C4 焊料凸点与 C2 铜柱微凸点技术，用于替代传统金属引线，实现倒装芯片（Flip-Chip）的高密度面阵列互连。</li>
+        <li><strong>重布线技术（RDL，Redistribution Layer）：</strong>通过有机、无机或混合介质与金属布线层，在芯片水平方向实现 I/O 焊盘的重新分布、扇出与高密度电气延伸互连。</li>
+        <li><strong>硅通孔技术（TSV，Through-Silicon Via）：</strong>通过干法深反应离子刻蚀（DRIE）、绝缘层沉积、铜电镀填充、CMP 平坦化及背面露孔等工艺，在芯片或硅中介层间建立垂直导通通道，是 2.5D/3D 堆叠的核心工艺。</li>
+        <li><strong>晶圆技术（Wafer / 晶圆级封装工艺）：</strong>直接在整片晶圆上进行凸点成型、RDL 布线、封装与测试等并行加工，最后再切割成单个封装芯片。</li>
+      </ol>
+      <p><strong>2. 先进封装相比传统封装的优势：</strong></p>
+      <ol>
+        <li><strong>引脚数量与互连密度大幅提高：</strong>突破传统引线键合只能沿芯片四周引出的局限，利用面阵列微凸点、细线宽 RDL 和垂直 TSV 实现极高 I/O 密度与超大通信带宽。</li>
+        <li><strong>系统更紧凑、集成度更高：</strong>支持 2D/2.5D/3D 多芯片集成与异构集成（Chiplet），显著缩小封装体积与厚度，满足电子产品轻薄小型化需求。</li>
+        <li><strong>电气性能更优异、功耗更低：</strong>芯片间互连距离从传统引线的毫米级缩短至微米级，寄生电阻、寄生电感和电容显著下降，信号传输延迟与开关功耗更低，高频高速性能出色。</li>
+        <li><strong>热管理与综合成本更具优势：</strong>铜柱（C2）、垂直堆叠散热路径等改善了热电性能；同时允许通过芯粒异构集成延续“超越摩尔”性能增长，规避单一大芯片先进制程良率低、研发成本高昂的瓶颈。</li>
+      </ol>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度原理讲解（知其所以然）</div>
+      <div class="analogy">
+        <strong>直观理解（为什么传统引线键合撑不住 AI/GPU 芯片了？）：</strong>传统引线键合像“只允许在操场四条边上修单行道出口”——操场面积（芯片面积）变大，周长增长慢得多，而且每根金线要拉几毫米弧线，高频信号一跑全是寄生电感；而<strong>先进封装</strong>直接把“出口”铺满整个操场底部（<strong>Bump</strong>）、在水平方向加修立交桥（<strong>RDL</strong>）、还能上下打通电梯井直接叠盖摩天大楼（<strong>TSV</strong>），并且整片晶圆像印刷报纸一样批量做（<strong>Wafer</strong>）！
+      </div>
+
+      <div class="diagram-card">
+        <svg viewBox="0 0 750 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="传统封装与先进封装四要素结构对比">
+          <!-- Left: Traditional Wire Bonding -->
+          <rect x="14" y="14" width="320" height="196" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6"/>
+          <text x="174" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">传统封装（引线键合 Wire Bonding）</text>
+          <!-- Substrate -->
+          <rect x="44" y="154" width="260" height="18" rx="3" fill="#94a3b8"/>
+          <text x="174" y="167" text-anchor="middle" font-size="10.5" fill="#fff" font-weight="600">引线框架 / 传统基板</text>
+          <!-- Die facing up -->
+          <rect x="114" y="114" width="120" height="36" rx="4" fill="#334155"/>
+          <text x="174" y="136" text-anchor="middle" font-size="11.5" fill="#fff" font-weight="700">裸芯片（正面朝上）</text>
+          <!-- Wire arcs -->
+          <path d="M 122 114 Q 88 74, 64 154" fill="none" stroke="#d97706" stroke-width="2.2"/>
+          <path d="M 134 114 Q 100 84, 82 154" fill="none" stroke="#d97706" stroke-width="2.2"/>
+          <path d="M 226 114 Q 260 74, 284 154" fill="none" stroke="#d97706" stroke-width="2.2"/>
+          <path d="M 214 114 Q 248 84, 266 154" fill="none" stroke="#d97706" stroke-width="2.2"/>
+          <text x="174" y="72" text-anchor="middle" font-size="11" fill="#b45309" font-weight="600">长金属引线（mm 级 · 高寄生电感）</text>
+          <text x="174" y="194" text-anchor="middle" font-size="11" fill="#64748b">仅周边引出 · I/O 密度受限 · 体积大</text>
+
+          <!-- Right: Advanced Packaging 4 Elements -->
+          <rect x="356" y="14" width="380" height="196" rx="12" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.8"/>
+          <text x="546" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="#4c1d95">先进封装（2.5D / 3D · 四要素协同）</text>
+
+          <!-- Top stacked die -->
+          <rect x="406" y="54" width="120" height="24" rx="4" fill="#1e293b"/>
+          <text x="466" y="70" text-anchor="middle" font-size="10.5" fill="#fff" font-weight="700">芯片 A（3D 堆叠）</text>
+          <!-- Micro bumps between dies -->
+          <g fill="#2563eb">
+            <rect x="424" y="78" width="7" height="7" rx="1"/><rect x="448" y="78" width="7" height="7" rx="1"/>
+            <rect x="472" y="78" width="7" height="7" rx="1"/><rect x="496" y="78" width="7" height="7" rx="1"/>
+          </g>
+          <!-- Bottom die with TSVs -->
+          <rect x="406" y="85" width="120" height="26" rx="4" fill="#334155"/>
+          <text x="466" y="102" text-anchor="middle" font-size="10.5" fill="#fff" font-weight="600">芯片 B（含 TSV）</text>
+          <!-- Adjacent chiplet -->
+          <rect x="556" y="72" width="110" height="39" rx="4" fill="#475569"/>
+          <text x="611" y="95" text-anchor="middle" font-size="10.5" fill="#fff" font-weight="700">芯粒 C（异构）</text>
+
+          <!-- TSV vertical copper bars inside die B -->
+          <g fill="#f59e0b">
+            <rect x="425" y="85" width="5" height="26"/><rect x="450" y="85" width="5" height="26"/>
+            <rect x="497" y="85" width="5" height="26"/>
+          </g>
+
+          <!-- Micro-bumps (C2) -->
+          <g fill="#dc2626">
+            <circle cx="427" cy="116" r="3.5"/><circle cx="452" cy="116" r="3.5"/><circle cx="499" cy="116" r="3.5"/>
+            <circle cx="578" cy="116" r="3.5"/><circle cx="611" cy="116" r="3.5"/><circle cx="644" cy="116" r="3.5"/>
+          </g>
+
+          <!-- RDL horizontal routing layer -->
+          <rect x="386" y="121" width="318" height="16" rx="2" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.2"/>
+          <line x1="427" y1="129" x2="644" y2="129" stroke="#5b21b6" stroke-width="2"/>
+          <text x="545" y="133" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2e1065">② RDL 水平重布线层</text>
+
+          <!-- Silicon Interposer with TSV -->
+          <rect x="386" y="137" width="318" height="26" rx="3" fill="#e2e8f0" stroke="#64748b"/>
+          <g fill="#d97706">
+            <rect x="415" y="137" width="6" height="26"/><rect x="480" y="137" width="6" height="26"/>
+            <rect x="545" y="137" width="6" height="26"/><rect x="610" y="137" width="6" height="26"/>
+            <rect x="670" y="137" width="6" height="26"/>
+          </g>
+          <text x="545" y="154" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">③ 硅中介层 + TSV 垂直通孔（④ 晶圆级工艺）</text>
+
+          <!-- C4 Bumps -->
+          <g fill="#0f766e">
+            <circle cx="418" cy="171" r="6"/><circle cx="483" cy="171" r="6"/>
+            <circle cx="548" cy="171" r="6"/><circle cx="613" cy="171" r="6"/><circle cx="673" cy="171" r="6"/>
+          </g>
+          <text x="546" y="195" text-anchor="middle" font-size="11" font-weight="700" fill="#5b21b6">① 凸点（C4 焊球 / C2 铜柱）面阵列高密互连</text>
+        </svg>
+        <div class="diagram-caption">图 3：传统引线键合 vs 先进封装四要素（Bump、RDL、TSV、Wafer）对比（对照第 1 章 Slide 32–37）</div>
+      </div>
+
+      <p><strong>考点细节补充（第 1 章 Slide 33–34）：</strong>考试中常顺带考 <strong>C4 vs C2 凸点</strong>的区别——C4 是纯焊料球，回流时表面张力大可自对准，但节距缩小时易发生焊球桥接短路；C2 是“铜柱 + 焊帽”，导电导热（热电性能）更好且防桥接，但由于焊料体积小、表面张力不足，<strong>不能自对齐</strong>，对贴装对准精度要求更高！</p>
+    </div>
+  </article>
+
+  <!-- ==================== 第二部分：第二章 ==================== -->
+  <div class="part-divider">
+    <span>第二部分 · 第二章《封装电路设计原理》（教材 p48：2-1 ~ 2-4）</span>
+  </div>
+
+  <!-- Q2-1 -->
+  <article class="q-card" id="q2-1">
+    <div class="q-header">
+      <div class="q-num">2-1</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-book">教材 p48 · 练习与思考 2-1</span>
+          <span class="badge badge-ppt">对照：封测第 2 章 Slide 28–31</span>
+        </div>
+        <h2 class="q-title">传输线模型中，消除反射的匹配方案都有哪些？</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">✅ 参考答案（可直接用于手写作业）</div>
+      <p>当高速信号沿传输线传播并遇到瞬时阻抗突变（<code>Z₂ ≠ Z₁</code>）时，部分信号能量会发生反射，反射系数为 <code>Γ = V<sub>r</sub>/V<sub>i</sub> = (Z₂ − Z₁)/(Z₂ + Z₁)</code>；仅当阻抗匹配（<code>Z₂ = Z₁</code>）时 <code>Γ = 0</code>，反射消除。</p>
+      <p>传输线模型中<strong>消除反射的四种主要匹配方案</strong>如下：</p>
+      <ol>
+        <li><strong>信号源内匹配：</strong>直接设计或调整信号源（驱动器）自身的输出内阻，使其等于传输线的特性阻抗（<code>Z<sub>S</sub> = Z₀</code>），将从负载端反射回源端的信号在源端完全吸收，消除二次反射。</li>
+        <li><strong>串联信号源匹配（源端串联端接）：</strong>在驱动器输出端附近串联一个匹配电阻 <code>R<sub>s</sub></code>，使驱动器输出阻抗与串联电阻之和等于传输线特性阻抗（<code>Z<sub>S</sub> + R<sub>s</sub> = Z₀</code>）。信号在开路终端发生一次全反射后返回源端时被完全吸收，无静态直流功耗。</li>
+        <li><strong>电阻性负载匹配（终端并联端接）：</strong>在传输线末端（负载端）并联一个与传输线特性阻抗相等的匹配电阻（<code>R<sub>L</sub> = Z₀</code>）到地或参考电源，使信号到达接收端即被完全吸收、一次消除反射；但存在持续直流静态功耗。</li>
+        <li><strong>交流负载匹配（终端 RC 匹配）：</strong>在负载端将匹配电阻（<code>R<sub>L</sub> = Z₀</code>）与隔直电容 <code>C</code> 串联后再接至地（参考平面）。对高频信号及跳变沿，电容近似短路，等效为 <code>R<sub>L</sub> = Z₀</code> 实现终端吸收；对直流稳态，电容阻断直流通路，大幅降低直流静态功耗。</li>
+      </ol>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度原理讲解（知其所以然）</div>
+      <div class="analogy">
+        <strong>直观物理图像（绳波与悬崖回声）：</strong>把高速脉冲想象成甩动长绳传过去的一道波，传输线特性阻抗 <code>Z₀</code> 就像绳子的粗细重量。如果绳子突然接到一堵刚性墙（短路 <code>Z₂ = 0</code>，反相全反射 <code>Γ = −1</code>）或末端悬空（开路 <code>Z₂ = ∞</code>，同相全反射 <code>Γ = +1</code>），波就会来回反弹形成<strong>过冲、振铃甚至逻辑误翻转</strong>。阻抗匹配的本质就是：要么在终点装一块“吸音海绵”把波直接吸光（负载匹配），要么在起点装一块“吸音海绵”把反弹回来的波吸光不让它再弹回去（源端匹配）！
+      </div>
+
+      <div class="formula-bar">
+        反射系数 &nbsp; Γ = <span class="frac"><span class="num">V<sub>r</sub></span><span class="den">V<sub>i</sub></span></span> = <span class="frac"><span class="num">Z<sub>2</sub> − Z<sub>1</sub></span><span class="den">Z<sub>2</sub> + Z<sub>1</sub></span></span>
+        &nbsp;&nbsp;｜&nbsp;&nbsp;
+        匹配（Z<sub>2</sub> = Z<sub>1</sub>）→ Γ = 0 &nbsp;；&nbsp;
+        开路（Z<sub>2</sub> → ∞）→ Γ = +1 &nbsp;；&nbsp;
+        短路（Z<sub>2</sub> = 0）→ Γ = −1
+      </div>
+
+      <div class="diagram-card">
+        <svg viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四种消除反射的传输线阻抗匹配方案电路图">
+          <!-- 4 Quadrants -->
+          <!-- 1. Source Internal -->
+          <rect x="12" y="10" width="360" height="100" rx="10" fill="#fafafe" stroke="#cbd5e1"/>
+          <text x="26" y="30" font-size="12.5" font-weight="700" fill="#4c1d95">① 信号源内匹配（Z_S = Z₀）</text>
+          <circle cx="48" cy="70" r="14" fill="#fff" stroke="#1e293b" stroke-width="1.6"/>
+          <text x="48" y="74" text-anchor="middle" font-size="11" font-weight="700">V_s</text>
+          <line x1="62" y1="70" x2="84" y2="70" stroke="#1e293b" stroke-width="1.6"/>
+          <rect x="84" y="60" width="44" height="20" rx="3" fill="#ede9fe" stroke="#5b21b6" stroke-width="1.6"/>
+          <text x="106" y="74" text-anchor="middle" font-size="10.5" font-weight="700" fill="#3b0764">Z_S=Z₀</text>
+          <line x1="128" y1="70" x2="156" y2="70" stroke="#1e293b" stroke-width="1.6"/>
+          <rect x="156" y="59" width="120" height="22" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+          <text x="216" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">传输线 (Z₀)</text>
+          <line x1="276" y1="70" x2="310" y2="70" stroke="#1e293b" stroke-width="1.6"/>
+          <polygon points="310,56 346,70 310,84" fill="#f1f5f9" stroke="#334155" stroke-width="1.6"/>
+          <text x="322" y="74" text-anchor="middle" font-size="10" font-weight="700">Rx</text>
+
+          <!-- 2. Series Source -->
+          <rect x="388" y="10" width="360" height="100" rx="10" fill="#fafafe" stroke="#cbd5e1"/>
+          <text x="402" y="30" font-size="12.5" font-weight="700" fill="#4c1d95">② 串联信号源匹配（Z_S + R_s = Z₀）</text>
+          <polygon points="410,56 440,70 410,84" fill="#f1f5f9" stroke="#334155" stroke-width="1.6"/>
+          <text x="421" y="74" text-anchor="middle" font-size="10" font-weight="700">Tx</text>
+          <line x1="440" y1="70" x2="462" y2="70" stroke="#1e293b" stroke-width="1.6"/>
+          <rect x="462" y="60" width="44" height="20" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+          <text x="484" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">R_s</text>
+          <line x1="506" y1="70" x2="532" y2="70" stroke="#1e293b" stroke-width="1.6"/>
+          <rect x="532" y="59" width="120" height="22" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+          <text x="592" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">传输线 (Z₀)</text>
+          <line x1="652" y1="70" x2="686" y2="70" stroke="#1e293b" stroke-width="1.6"/>
+          <polygon points="686,56 722,70 686,84" fill="#f1f5f9" stroke="#334155" stroke-width="1.6"/>
+          <text x="698" y="74" text-anchor="middle" font-size="10" font-weight="700">Rx</text>
+
+          <!-- 3. Resistive Load -->
+          <rect x="12" y="120" width="360" height="102" rx="10" fill="#fafafe" stroke="#cbd5e1"/>
+          <text x="26" y="140" font-size="12.5" font-weight="700" fill="#4c1d95">③ 电阻性负载匹配（R_L = Z₀）</text>
+          <polygon points="34,158 64,172 34,186" fill="#f1f5f9" stroke="#334155" stroke-width="1.6"/>
+          <text x="45" y="176" text-anchor="middle" font-size="10" font-weight="700">Tx</text>
+          <line x1="64" y1="172" x2="100" y2="172" stroke="#1e293b" stroke-width="1.6"/>
+          <rect x="100" y="161" width="130" height="22" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+          <text x="165" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">传输线 (Z₀)</text>
+          <line x1="230" y1="172" x2="306" y2="172" stroke="#1e293b" stroke-width="1.6"/>
+          <circle cx="272" cy="172" r="3" fill="#1e293b"/>
+          <line x1="272" y1="172" x2="272" y2="182" stroke="#1e293b" stroke-width="1.6"/>
+          <rect x="252" y="182" width="40" height="18" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+          <text x="272" y="195" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">R_L=Z₀</text>
+          <line x1="272" y1="200" x2="272" y2="210" stroke="#1e293b" stroke-width="1.6"/>
+          <line x1="262" y1="210" x2="282" y2="210" stroke="#1e293b" stroke-width="1.8"/>
+          <polygon points="306,158 342,172 306,186" fill="#f1f5f9" stroke="#334155" stroke-width="1.6"/>
+          <text x="318" y="176" text-anchor="middle" font-size="10" font-weight="700">Rx</text>
+
+          <!-- 4. AC Load (RC) -->
+          <rect x="388" y="120" width="360" height="102" rx="10" fill="#fafafe" stroke="#cbd5e1"/>
+          <text x="402" y="140" font-size="12.5" font-weight="700" fill="#4c1d95">④ 交流负载匹配（RC 终端：R_L = Z₀ 串隔直电容 C）</text>
+          <polygon points="410,158 440,172 410,186" fill="#f1f5f9" stroke="#334155" stroke-width="1.6"/>
+          <text x="421" y="176" text-anchor="middle" font-size="10" font-weight="700">Tx</text>
+          <line x1="440" y1="172" x2="474" y2="172" stroke="#1e293b" stroke-width="1.6"/>
+          <rect x="474" y="161" width="124" height="22" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+          <text x="536" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">传输线 (Z₀)</text>
+          <line x1="598" y1="172" x2="682" y2="172" stroke="#1e293b" stroke-width="1.6"/>
+          <circle cx="642" cy="172" r="3" fill="#1e293b"/>
+          <line x1="642" y1="172" x2="642" y2="178" stroke="#1e293b" stroke-width="1.6"/>
+          <rect x="625" y="178" width="34" height="15" rx="2" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+          <text x="642" y="189" text-anchor="middle" font-size="9.5" font-weight="700" fill="#166534">R_L</text>
+          <line x1="642" y1="193" x2="642" y2="199" stroke="#1e293b" stroke-width="1.6"/>
+          <line x1="632" y1="199" x2="652" y2="199" stroke="#2563eb" stroke-width="2"/>
+          <line x1="632" y1="204" x2="652" y2="204" stroke="#2563eb" stroke-width="2"/>
+          <text x="662" y="205" font-size="9.5" font-weight="700" fill="#1d4ed8">C</text>
+          <line x1="642" y1="204" x2="642" y2="212" stroke="#1e293b" stroke-width="1.6"/>
+          <line x1="632" y1="212" x2="652" y2="212" stroke="#1e293b" stroke-width="1.8"/>
+          <polygon points="682,158 718,172 682,186" fill="#f1f5f9" stroke="#334155" stroke-width="1.6"/>
+          <text x="694" y="176" text-anchor="middle" font-size="10" font-weight="700">Rx</text>
+        </svg>
+        <div class="diagram-caption">图 4：四种传输线反射消除匹配方案电路拓扑对比（对照第 2 章 Slide 31）</div>
+      </div>
+
+      <p><span class="ext-tag">工程权衡</span>除了上述四种消除反射的阻抗匹配方案，课件第 2 章 Slide 31 还提到另外两种<strong>减轻反射负面影响</strong>的思路：<strong>降低信号频率（放缓边沿）</strong>和<strong>缩短互连路径</strong>（使往返传输时延远小于信号上升时间，反射被淹没在边沿内）。</p>
+    </div>
+  </article>
+
+  <!-- Q2-2 -->
+  <article class="q-card" id="q2-2">
+    <div class="q-header">
+      <div class="q-num">2-2</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-book">教材 p48 · 练习与思考 2-2</span>
+          <span class="badge badge-ppt">对照：封测第 2 章 Slide 33–43</span>
+        </div>
+        <h2 class="q-title">电源分配网络中，主要组件都有哪些？</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">✅ 参考答案（可直接用于手写作业）</div>
+      <p><strong>电源分配网络（PDN，Power Distribution Network）</strong>贯穿板级、封装级与芯片级三个层级，其核心功能是为芯片提供低阻抗、稳定的供电电压和瞬态电流。PDN 的<strong>四大主要组件</strong>如下：</p>
+      <ol>
+        <li><strong>电压调节模块（VRM，即 DC–DC 转换器）：</strong>位于主板前端，将外部电源转换为芯片所需的低电压、大电流直流供电；内部包含参考电压和反馈控制回路，主要负责<strong>直流及低频段（数 kHz～数百 kHz）</strong>的稳压供电（大电流场景采用多相降压转换器）。</li>
+        <li><strong>旁路电容和去耦电容（板级低频电容与封装级中频 SMD 电容）：</strong>当高速开关引起瞬态大电流需求、VRM 因输出阻抗和带宽限制来不及响应时，去耦电容绕过 VRM 就近向电路提供瞬态电荷、稳定供电电压，负责<strong>中低频段</strong>电源滤波去耦。</li>
+        <li><strong>电源平面与接地平面（Plane）：</strong>由薄介质层分隔的大面积金属导电层（存在于 PCB 与封装基板中），一方面作为低电感电源输送与信号回流通道，另一方面在高频下自身形成平板电容，提供<strong>中高频段</strong>有效去耦。</li>
+        <li><strong>片上电容与片内电源分配网格（On-chip Capacitance）：</strong>位于芯片内部的多层正交金属供电网格及附加<strong>薄氧化层去耦电容</strong>（如 n-well 与多晶硅栅之间的 MOS 电容），作为离晶体管最近的局部电荷源，用于滤除 <strong>GHz 以上超高速开关噪声</strong>、压低芯片–封装谐振频率并抑制 <code>IR</code> 压降和 <code>L·dI/dt</code> 感应噪声。</li>
+      </ol>
+      <p><em>（概要表述：从系统组成看，PDN 由电源、电压调节模块 VRM、各级去耦电容，以及用于供电和电荷回流的平面/网格互连通道共同构成。）</em></p>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度原理讲解（知其所以然）</div>
+      <div class="analogy">
+        <strong>直观类比（四级“接力供水系统”）：</strong>为什么不能只靠一个大水泵（VRM）给几亿个每秒开关几十亿次的晶体管供电？因为水流经过长水管有惯性（<strong>电感 <code>Z = jωL</code></strong>，频率越高阻抗越大！）：
+        <ul>
+          <li><strong>VRM（自来水厂大水泵）：</strong>水量无穷大，但反应慢（带宽仅百 kHz），只管直流与低频；</li>
+          <li><strong>板级/封装级去耦电容（小区水塔 &amp; 楼顶水箱）：</strong>反应更快，扛住 MHz 级的中频电流脉冲；</li>
+          <li><strong>电源/地平面（超粗低阻总管道 + 夹层蓄水池）：</strong>把电感压到极低，让电流铺面而来；</li>
+          <li><strong>片上薄氧电容（晶体管嘴边的小水杯）：</strong>距离只有几微米，负责纳秒/皮秒级（&gt;1 GHz）的瞬时猛喝水！</li>
+        </ul>
+      </div>
+
+      <div class="diagram-card">
+        <svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PDN 四大主要组件层级与频段分工示意图">
+          <defs>
+            <marker id="arrPdn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#5b21b6"/>
+            </marker>
+          </defs>
+          <!-- Frequency gradient bar -->
+          <defs>
+            <linearGradient id="freqGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#16a34a"/>
+              <stop offset="35%" stop-color="#2563eb"/>
+              <stop offset="70%" stop-color="#7c3aed"/>
+              <stop offset="100%" stop-color="#dc2626"/>
+            </linearGradient>
+          </defs>
+          <rect x="24" y="158" width="712" height="10" rx="5" fill="url(#freqGrad)"/>
+          <text x="24" y="186" font-size="11.5" font-weight="700" fill="#15803d">DC ~ 数百 kHz（低频）</text>
+          <text x="380" y="186" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">MHz ~ 数百 MHz（中频）</text>
+          <text x="736" y="186" text-anchor="end" font-size="11.5" font-weight="700" fill="#b91c1c">&gt; 1 GHz（超高频）</text>
+
+          <!-- 4 Component Cards -->
+          <rect x="20" y="22" width="155" height="114" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.8"/>
+          <text x="97" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">1. VRM</text>
+          <text x="97" y="64" text-anchor="middle" font-size="11" font-weight="600" fill="#15803d">（板级 DC–DC）</text>
+          <text x="97" y="88" text-anchor="middle" font-size="11" fill="#334155">降压稳压 · 反馈回路</text>
+          <text x="97" y="106" text-anchor="middle" font-size="11" fill="#334155">多相大电流输出</text>
+          <text x="97" y="126" text-anchor="middle" font-size="10.5" fill="#64748b">主板级电源分配</text>
+
+          <line x1="175" y1="79" x2="198" y2="79" stroke="#5b21b6" stroke-width="2" marker-end="url(#arrPdn)"/>
+
+          <rect x="202" y="22" width="160" height="114" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.8"/>
+          <text x="282" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">2. 旁路/去耦电容</text>
+          <text x="282" y="64" text-anchor="middle" font-size="11" font-weight="600" fill="#2563eb">（板级低频 + 封装中频）</text>
+          <text x="282" y="88" text-anchor="middle" font-size="11" fill="#334155">绕过 VRM 提供瞬态电流</text>
+          <text x="282" y="106" text-anchor="middle" font-size="11" fill="#334155">需控 ESR/ESL/过孔电感</text>
+          <text x="282" y="126" text-anchor="middle" font-size="10.5" fill="#64748b">SMD 贴片电容</text>
+
+          <line x1="362" y1="79" x2="385" y2="79" stroke="#5b21b6" stroke-width="2" marker-end="url(#arrPdn)"/>
+
+          <rect x="389" y="22" width="160" height="114" rx="10" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.8"/>
+          <text x="469" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#5b21b6">3. 电源/地平面</text>
+          <text x="469" y="64" text-anchor="middle" font-size="11" font-weight="600" fill="#6d28d9">（薄介质金属平面）</text>
+          <text x="469" y="88" text-anchor="middle" font-size="11" fill="#334155">低感输电与信号回流</text>
+          <text x="469" y="106" text-anchor="middle" font-size="11" fill="#334155">高频等效平板电容去耦</text>
+          <text x="469" y="126" text-anchor="middle" font-size="10.5" fill="#64748b">防谐振腔边缘辐射</text>
+
+          <line x1="549" y1="79" x2="572" y2="79" stroke="#5b21b6" stroke-width="2" marker-end="url(#arrPdn)"/>
+
+          <rect x="576" y="22" width="164" height="114" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.8"/>
+          <text x="658" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">4. 片上电容</text>
+          <text x="658" y="64" text-anchor="middle" font-size="11" font-weight="600" fill="#dc2626">（芯片级电源网格）</text>
+          <text x="658" y="88" text-anchor="middle" font-size="11" fill="#334155">薄氧化层局部电荷源</text>
+          <text x="658" y="106" text-anchor="middle" font-size="11" fill="#334155">压低芯片-封装谐振频率</text>
+          <text x="658" y="126" text-anchor="middle" font-size="10.5" fill="#64748b">抑制 IR 压降与 L·dI/dt</text>
+        </svg>
+        <div class="diagram-caption">图 5：PDN 四大核心组件的分层结构与频段接力机制（对照第 2 章 Slide 33–43）</div>
+      </div>
+
+      <div class="pitfall-box">
+        <strong>⚠️ 高频考点提醒（Slide 37–38）：</strong>实际去耦电容绝不是理想电容，因为存在 <strong>ESR（等效串联电阻）和 ESL（等效串联电感）</strong>：低于自谐振频率表现为容性（有效滤波），<strong>高于自谐振频率反而变成电感性（失去滤波作用）</strong>！此外，多颗不同容值电容并联还会出现<strong>反谐振阻抗峰</strong>。
+      </div>
+    </div>
+  </article>
+
+  <!-- Q2-3 -->
+  <article class="q-card" id="q2-3">
+    <div class="q-header">
+      <div class="q-num">2-3</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-book">教材 p48 · 练习与思考 2-3</span>
+          <span class="badge badge-ppt">对照：封测第 2 章 Slide 44–45、62</span>
+        </div>
+        <h2 class="q-title">电磁干扰的抑制方法有哪些？</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">✅ 参考答案（可直接用于手写作业）</div>
+      <p>封装中的电磁干扰（EMI）主要表现为<strong>自由空间电磁辐射</strong>和<strong>通过电源/地线及信号线传播的传导噪声</strong>，其根本源头是高频噪声电流（信号反射、电源/地瞬态开关电流）与封装寄生电抗的相互作用。主要抑制方法包括：</p>
+      <ol>
+        <li><strong>芯片–封装–系统级协同优化设计：</strong>在设计早期统筹优化信号频率与开关边沿时间、封装寄生参数及系统架构，从源头降低高频噪声电流的幅度与高频谐波分量。</li>
+        <li><strong>合理配置并就近放置去耦电容：</strong>在芯片、封装和电路板中配置足够数量且频段匹配的去耦电容，并<strong>尽量靠近电源线或电源焊盘放置</strong>，以稳定供电电压、最小化高频噪声并<strong>大幅减小电流回路面积</strong>。</li>
+        <li><strong>优化封装布线、引脚与回流路径设计：</strong>尽量<strong>缩短每条信号线及其对应的接地回流路径</strong>，提供低阻抗完整参考地平面，抑制接地电压波动（地弹）和环路辐射发射。</li>
+        <li><strong>严格实施传输线阻抗匹配，消除信号反射：</strong>通过源端或负载端匹配减少信号线上的反射振铃，从而消除因反射诱发的高频噪声电流。</li>
+        <li><strong>降低寄生电抗并配合屏蔽与接口优化：</strong>优化封装引脚与电源/地平面设计（如抑制平面谐振与边缘辐射），并在必要时采用金属封装外壳或屏蔽层阻断自由空间电磁辐射。</li>
+      </ol>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度原理讲解（知其所以然）</div>
+      <div class="analogy">
+        <strong>物理本质（为什么“缩小回路面积”是抗 EMI 的金科玉律？）：</strong>根据电磁场理论，任何通有高频交变电流的闭合电路都是一根<strong>微型环形发射天线</strong>！它的远场电磁辐射强度近似满足：<code>E ∝ f² · I · A</code>（与频率平方 <code>f²</code>、电流幅值 <code>I</code>、电流回路面积 <code>A</code> 成正比）。回看课件 Slide 45 提到的所有方法，无一例外都是在精准打击这三个因子：
+      </div>
+      <ul>
+        <li><strong>砍回路面积 <code>A</code>：</strong>去耦电容紧贴电源焊盘放、缩短信号线和接地回流路径、使用紧耦合电源/地平面；</li>
+        <li><strong>砍噪声电流 <code>I</code>：</strong>消除传输线反射（防止反射波叠加振荡）、抑制同步开关噪声与地弹；</li>
+        <li><strong>砍高频分量 <code>f</code>：</strong>在满足时序前提下避免信号上升/下降沿过陡，芯片–封装–系统协同控制寄生谐振。</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- Q2-4 -->
+  <article class="q-card" id="q2-4">
+    <div class="q-header">
+      <div class="q-num">2-4</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-book">教材 p48 · 练习与思考 2-4</span>
+          <span class="badge badge-ppt">对照：封测第 2 章 Slide 46–52</span>
+        </div>
+        <h2 class="q-title">封装电路设计规范主要考虑哪些参数？</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">✅ 参考答案（可直接用于手写作业）</div>
+      <p>封装电路设计规范是为确保产品<strong>功能性、可靠性和制造良率</strong>而制定的一系列严格限制条件，主要涵盖以下四大类参数：</p>
+      <ol>
+        <li><strong>物理几何与布线尺寸参数（最核心）：</strong>
+          <ul>
+            <li><strong>导线与布线参数：</strong>封装体中线路宽度（<code>a</code>）、线路到线路间距（<code>b</code>）、布线层最小线宽/线距；芯片到芯片、芯片到基板布线的宽度和节距；电源/地网格布线的最小宽度、最大宽度和节距。</li>
+            <li><strong>通孔与盲孔参数：</strong>通孔的孔径（<code>c</code>）与高度（<code>d</code>）；多层布线间盲孔及玻璃通孔（TGV）/硅通孔（TSV）的孔径、深宽比和节距；同层相邻通孔节距（<code>e</code>）、相邻上下层通孔节距（<code>f</code>），以及线路到孔、通孔与金属层的节距。</li>
+            <li><strong>焊盘与阻焊开口参数：</strong>焊盘直径（<code>g</code>）、焊盘到焊盘及焊盘到孔的节距；上层与下层阻焊层（SR）开口的直径和节距。</li>
+          </ul>
+        </li>
+        <li><strong>基板叠层与层次结构参数：</strong>金属布线层数、核心层厚度及对称镜像叠层结构（如 <code>1–1–1</code>、<code>2–4–2</code> 层叠），需在满足布线与电气性能约束的前提下尽量减少层数以控制成本。</li>
+        <li><strong>材料选择与热机械性能参数：</strong>封装基板、聚合物介电层、阻焊层等材料的电性能、温度限制、经济性及<strong>热膨胀系数（CTE）</strong>等（如通过调节基板 CTE 平衡芯片级可靠性 CLR 与板级可靠性 BLR，抑制热翘曲）。</li>
+        <li><strong>电气性能指标与工艺能力约束：</strong>满足特性阻抗、时延、串扰与电源完整性等电气指标要求，同时受限于实际制造工艺极限（如激光打孔或激光诱导深度刻蚀 LIDE 对通孔最小孔径、节距与深宽比的工艺约束）。</li>
+      </ol>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度原理讲解（知其所以然）</div>
+      <div class="analogy">
+        <strong>直观理解（封装设计规范 = 芯片与工厂之间的“建筑施工标准”）：</strong>设计师总想把线画得越细越密越好（省面积、多走线），但工厂的曝光、电镀、激光打孔精度都有极限；而且不同材料受热膨胀幅度不同（硅芯片 CTE ≈ <code>3×10⁻⁶ K⁻¹</code>，FR-4 主板 CTE ≈ <code>14~17×10⁻⁶ K⁻¹</code>）。<strong>设计规范就是把“电学要跑得快 + 工厂能造得出来 + 发热不会翘裂”三者翻译成一套明确可检查的量化尺寸与材料红线</strong>（后续 DRC 就是按这套规范自动体检）。
+      </div>
+
+      <div class="diagram-card">
+        <svg viewBox="0 0 750 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="封装电路设计规范核心物理参数 a-g 示意图">
+          <!-- Left: Top View -->
+          <rect x="14" y="12" width="360" height="206" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="194" y="34" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2e1065">俯视图：线宽 a、线距 b、孔径 c、焊盘 g、同层孔距 e</text>
+
+          <!-- Trace 1 with pads/vias -->
+          <path d="M 76 74 L 146 74 L 182 104 L 244 104" fill="none" stroke="#16a34a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Via top-left -->
+          <circle cx="76" cy="74" r="18" fill="#86efac" stroke="#15803d" stroke-width="1.6"/>
+          <circle cx="76" cy="74" r="11" fill="#fff" stroke="#15803d" stroke-width="1.4"/>
+          <text x="76" y="78" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">c</text>
+          <!-- Pad top-right -->
+          <circle cx="244" cy="104" r="19" fill="#86efac" stroke="#15803d" stroke-width="1.6"/>
+          <circle cx="244" cy="104" r="11" fill="#dcfce7"/>
+          <text x="244" y="108" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">g</text>
+          <text x="292" y="108" font-size="10.5" font-weight="600" fill="#334155">焊盘直径 g</text>
+
+          <!-- Trace 2 -->
+          <path d="M 110 156 L 290 156" fill="none" stroke="#16a34a" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="110" cy="156" r="16" fill="#86efac" stroke="#15803d" stroke-width="1.6"/>
+          <circle cx="110" cy="156" r="9" fill="#fff" stroke="#15803d"/>
+          <circle cx="290" cy="156" r="16" fill="#86efac" stroke="#15803d" stroke-width="1.6"/>
+          <circle cx="290" cy="156" r="9" fill="#fff" stroke="#15803d"/>
+          <!-- Extra via bottom-left for e -->
+          <circle cx="64" cy="192" r="15" fill="#86efac" stroke="#15803d" stroke-width="1.6"/>
+          <circle cx="64" cy="192" r="8" fill="#fff" stroke="#15803d"/>
+
+          <!-- Dimension annotations -->
+          <!-- a -->
+          <line x1="122" y1="54" x2="122" y2="69" stroke="#dc2626" stroke-width="1.4"/>
+          <line x1="122" y1="79" x2="122" y2="94" stroke="#dc2626" stroke-width="1.4"/>
+          <text x="132" y="63" font-size="11" font-weight="700" fill="#dc2626">线宽 a</text>
+          <!-- b -->
+          <line x1="208" y1="109" x2="208" y2="151" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <text x="198" y="135" text-anchor="end" font-size="11" font-weight="700" fill="#dc2626">线距 b</text>
+          <!-- e -->
+          <line x1="75" y1="183" x2="99" y2="165" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="98" y="194" font-size="11" font-weight="700" fill="#dc2626">同层孔距 e</text>
+
+          <!-- Right: Cross Section -->
+          <rect x="392" y="12" width="344" height="206" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="564" y="34" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2e1065">横截面图：孔高 d、同层孔距 e、跨层孔距 f</text>
+
+          <!-- Metal layers -->
+          <rect x="414" y="54" width="300" height="20" fill="#94a3b8"/>
+          <text x="422" y="68" font-size="10.5" font-weight="700" fill="#fff">金属层 3</text>
+          <rect x="414" y="118" width="300" height="20" fill="#94a3b8"/>
+          <text x="422" y="132" font-size="10.5" font-weight="700" fill="#fff">金属层 2</text>
+          <rect x="414" y="182" width="300" height="20" fill="#94a3b8"/>
+          <text x="422" y="196" font-size="10.5" font-weight="700" fill="#fff">金属层 1</text>
+
+          <!-- Vias -->
+          <rect x="478" y="138" width="30" height="44" fill="#bbf7d0" stroke="#15803d" stroke-width="1.5"/>
+          <text x="493" y="164" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">通孔1</text>
+
+          <rect x="556" y="74" width="30" height="44" fill="#bbf7d0" stroke="#15803d" stroke-width="1.5"/>
+          <text x="571" y="100" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">通孔2</text>
+
+          <rect x="634" y="74" width="30" height="44" fill="#bbf7d0" stroke="#15803d" stroke-width="1.5"/>
+          <text x="649" y="100" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">通孔3</text>
+
+          <!-- d, e, f dimensions -->
+          <line x1="464" y1="138" x2="464" y2="182" stroke="#dc2626" stroke-width="1.6"/>
+          <text x="456" y="164" text-anchor="end" font-size="11" font-weight="700" fill="#dc2626">高 d</text>
+
+          <line x1="586" y1="98" x2="634" y2="98" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="3,2"/>
+          <text x="610" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">节距 e</text>
+
+          <line x1="508" y1="128" x2="556" y2="128" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="3,2"/>
+          <text x="532" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">跨层节距 f</text>
+        </svg>
+        <div class="diagram-caption">图 6：封装电路设计规范中的典型物理几何参数示意图（对照第 2 章 Slide 47）</div>
+      </div>
+
+      <p><strong>案例记忆锚点（Slide 49–52 玻璃倒装 BGA 样件）：</strong>如果考简答需要举一个具体例子，可以直接引用 PPT 里的<strong>玻璃倒装 BGA（<code>2–4–2</code> 层叠、100 μm 玻璃核心层）</strong>：包含阻焊开口、M1–M4 最小线宽线距（20/20 μm）、盲孔与 TGV 孔径节距，以及通过玻璃基板 CTE 选型在芯片级可靠性（CLR）与板级可靠性（BLR）之间做折中！</p>
+    </div>
+  </article>
+
+  <footer>
+    《集成电路封装与测试技术》第 5 次作业（封测第 1 次作业）答案与讲解 · 严格对照课程 PPT（第 1–2 章）与 2025/2026 版高教社教材整理
+  </footer>
+</main>
+
+<script>
+  function toggleAnswerOnly() {
+    document.body.classList.toggle('answer-only');
+    const btn = document.getElementById('toggleModeBtn');
+    const isOnly = document.body.classList.contains('answer-only');
+    btn.classList.toggle('active', isOnly);
+    btn.textContent = isOnly ? '恢复：答案 + 深度讲解' : '仅看手写答案模式';
+  }
+</script>
+</body>
+</html>
