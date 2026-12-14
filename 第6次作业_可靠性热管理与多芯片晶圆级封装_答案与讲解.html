@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第6次作业（可靠性、热管理、多芯片与晶圆级封装）· 参考答案与深度讲解</title>
+  <style>
+    :root {
+      --bg: #f8f7fc;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --text: #1e293b;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --primary: #5b21b6;
+      --primary-dark: #3b0764;
+      --primary-soft: #f5f3ff;
+      --primary-border: #ddd6fe;
+      --answer-bg: #f0fdf4;
+      --answer-border: #bbf7d0;
+      --answer-accent: #15803d;
+      --explain-bg: #faf8ff;
+      --explain-border: #ddd6fe;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --pitfall-bg: #fef2f2;
+      --pitfall-border: #fecaca;
+      --pitfall-text: #991b1b;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 15.5px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+    }
+    .topbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 3.5px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: all 0.15s ease;
+    }
+    .nav-links a:hover {
+      color: var(--primary);
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+    }
+    .nav-links a.home-link {
+      background: var(--primary-dark);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+    .nav-links a.home-link:hover { opacity: 0.9; }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      cursor: pointer;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: #ede9fe; }
+    .btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 26px auto 60px;
+      padding: 0 20px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #2e1065 0%, #5b21b6 54%, #1d4ed8 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 28px rgba(91, 33, 182, 0.22);
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 25px;
+      line-height: 1.3;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.92);
+      margin-top: 12px;
+    }
+    .hero-tip {
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.13);
+      border-left: 3px solid #c4b5fd;
+      border-radius: 8px;
+      font-size: 13.5px;
+    }
+
+    .part-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 30px 0 16px;
+    }
+    .part-divider span {
+      background: var(--primary);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .part-divider::after {
+      content: "";
+      flex: 1;
+      height: 1.5px;
+      background: linear-gradient(90deg, var(--primary-border), transparent);
+    }
+
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 84px;
+    }
+    .q-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .q-num {
+      flex-shrink: 0;
+      min-width: 50px;
+      height: 36px;
+      padding: 0 9px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+    .q-num.extra {
+      background: linear-gradient(135deg, #4338ca, #7c3aed);
+    }
+    .q-title-wrap { flex: 1; }
+    .q-source-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 6px;
+    }
+    .badge-book { background: #f1f5f9; color: #334155; }
+    .badge-ppt { background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe; }
+    .badge-extra { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
+    .badge-ext { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+    .q-title {
+      margin: 0;
+      font-size: 17.8px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.45;
+    }
+
+    .box {
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-top: 14px;
+    }
+    .box-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+    .answer-box {
+      background: var(--answer-bg);
+      border: 1px solid var(--answer-border);
+    }
+    .answer-box .box-title { color: var(--answer-accent); }
+
+    .explain-box {
+      background: var(--explain-bg);
+      border: 1px solid var(--explain-border);
+    }
+    .explain-box .box-title { color: var(--primary-dark); }
+
+    .pitfall-box {
+      background: var(--pitfall-bg);
+      border: 1px solid var(--pitfall-border);
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-top: 12px;
+      font-size: 14.5px;
+    }
+    .pitfall-box strong { color: var(--pitfall-text); }
+
+    .note-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      padding: 11px 15px;
+      border-radius: 10px;
+      margin: 10px 0;
+      font-size: 14px;
+      color: #78350f;
+    }
+
+    .analogy {
+      background: #ffffff;
+      border-left: 4px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 12px;
+      font-size: 14.8px;
+      color: #334155;
+    }
+
+    ul, ol {
+      margin: 6px 0 10px;
+      padding-left: 22px;
+    }
+    li { margin-bottom: 6px; }
+    p { margin: 6px 0 10px; }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #ede9fe;
+      color: #2e1065;
+      font-weight: 700;
+    }
+    tr:nth-child(even) td { background: #fafafe; }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin: 10px 0 12px;
+    }
+    .formula-card {
+      background: #fff;
+      border: 1px solid #ddd6fe;
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .formula-card .f-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .formula-card .f-math {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 16px;
+      color: #0f172a;
+      padding: 4px 0;
+    }
+    .formula-card .f-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.9em;
+      line-height: 1.15;
+    }
+    .frac .num {
+      border-bottom: 1.4px solid #0f172a;
+      padding: 0 4px 1.5px;
+    }
+    .frac .den {
+      padding: 1.5px 4px 0;
+    }
+
+    .diagram-card {
+      background: #fff;
+      border: 1px solid #ddd6fe;
+      border-radius: 10px;
+      padding: 14px;
+      margin: 14px 0;
+      text-align: center;
+    }
+    .diagram-card svg {
+      max-width: 100%;
+      height: auto;
+    }
+    .diagram-caption {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-top: 8px;
+    }
+
+    .ext-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      padding: 0 6px;
+      border-radius: 4px;
+      margin-right: 4px;
+    }
+
+    code {
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.92em;
+      color: #3b0764;
+    }
+
+    body.answer-only .explain-box { display: none; }
+
+    footer {
+      text-align: center;
+      color: var(--text-light);
+      font-size: 13px;
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 640px) {
+      body { font-size: 15px; }
+      .topbar { padding: 8px 12px; }
+      .topbar-inner { gap: 8px; }
+      .nav-links { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; max-width: 100%; }
+      .nav-links a { flex-shrink: 0; font-size: 12px; padding: 4px 8px; }
+      .controls { width: 100%; justify-content: flex-end; }
+      .container { margin: 14px auto 40px; padding: 0 12px; }
+      .hero { padding: 20px 18px; border-radius: 14px; }
+      .hero h1 { font-size: 20px; }
+      .q-card { padding: 16px 15px; border-radius: 12px; }
+      .q-header { gap: 10px; }
+      .q-num { min-width: 44px; height: 30px; font-size: 13px; }
+      .q-title { font-size: 16.2px; }
+      .box { padding: 13px 14px; }
+      .table-wrap { -webkit-overflow-scrolling: touch; }
+      th, td { padding: 7px 9px; font-size: 13.2px; }
+    }
+
+    @media print {
+      .topbar { display: none; }
+      body { background: #fff; font-size: 13px; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .q-card { box-shadow: none; break-inside: avoid; }
+      .hero { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="nav-links">
+      <a class="home-link" href="./index.html">← 作业总览</a>
+      <a href="#q3-1">3-1</a>
+      <a href="#q3-5">3-5</a>
+      <a href="#q3-9">3-9</a>
+      <a href="#q3-e1">3-补1</a>
+      <a href="#q3-e2">3-补2</a>
+      <a href="#q4-2">4-2</a>
+      <a href="#q5-1">5-1</a>
+      <a href="#q5-2">5-2</a>
+      <a href="#q5-5">5-5</a>
+      <a href="#q5-e1">5-补</a>
+      <a href="#q6-2">6-2</a>
+      <a href="#q6-3">6-3</a>
+      <a href="#q6-e1">6-补1</a>
+      <a href="#q6-e2">6-补2</a>
+    </nav>
+    <div class="controls">
+      <button id="toggleModeBtn" class="btn" onclick="toggleAnswerOnly()">仅看手写答案模式</button>
+      <button class="btn" onclick="window.print()">打印 / 导出 PDF</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <span class="hero-tag">《集成电路封装与测试技术》· 封测第 2 次作业（课程总第 6 次作业）</span>
+    <h1>第 6 次作业：可靠性、热管理、多芯片与晶圆级封装</h1>
+    <div class="hero-meta">
+      <span>📚 教材：刘胜主编《集成电路封装与测试技术》（高教社，2025.12，ISBN 978-7-04-065367-0）</span>
+      <span>📝 题目范围：第 3 章（3-1、3-5、3-9 + 补充×2）+ 第 4 章（4-2）+ 第 5 章（5-1、5-2、5-5 + 补充×1）+ 第 6 章（6-2、6-3 + 补充×2），共 14 题</span>
+    </div>
+    <div class="hero-tip">
+      <strong>使用说明：</strong>点击右上角 <strong>「仅看手写答案模式」</strong> 可一键隐藏深度原理讲解与矢量示意图，获得清爽精炼、可直接整理抄写的标准答案版；恢复完整模式则可对照课程 PPT（第 3–6 章）逐题吃透底层机理、公式直觉与易错考点。
+    </div>
+  </section>
+
+  <!-- ==================== 第一部分：第三章 ==================== -->
+  <div class="part-divider">
+    <span>第一部分 · 第三章《封装可靠性设计与失效分析》（教材 p75：3-1、3-5、3-9 + 补充题 ×2）</span>
+  </div>
+
+  <!-- Q3-1 -->
+  <article class="q-card" id="q3-1">
+    <div class="q-header">
+      <div class="q-num">3-1</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-book">教材 p75 · 练习与思考 3-1</span>
+          <span class="badge badge-ppt">对照：封测第 3 章 Slide 5</span>
+        </div>
+        <h2 class="q-title">请简述封装产品的失效三阶段。</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">✅ 参考答案（可直接抄写整理）</div>
+      <p>封装产品失效率 <code>λ(t)</code> 随时间变化的规律呈典型的<strong>“浴盆曲线”</strong>，按时间先后通常分为以下三个阶段：</p>
+      <ol>
+        <li><strong>早期失效期（递减失效率期）：</strong>产品投入使用初期，由于设计、原材料或制造工艺过程中的潜在缺陷与瑕疵（如焊点虚焊、引线键合不良、塑封空洞等）而出现故障，导致<strong>失效率较高且随时间迅速下降</strong>；缺陷品淘汰后，剩余产品趋于稳定。</li>
+        <li><strong>稳定服务期 / 偶然失效期（恒定失效率期）：</strong>产品进入正常运行状态，<strong>失效率相对稳定且处于较低水平，可近似看作常数 λ</strong>（服从指数分布），这是集成电路封装器件的主要有效工作区间，失效多由偶然性外部过应力引起。</li>
+        <li><strong>加速耗损期（递增失效率期）：</strong>随着工作时间延长，在材料老化、热机械疲劳、电迁移、腐蚀及环境应力长期累积退化作用下，<strong>失效率快速上升</strong>，存活器件发生批量耗损失效，标志产品达到使用寿命终点。</li>
+      </ol>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度讲解：为什么失效率长成一只“浴盆”？</div>
+      <div class="analogy">
+        <strong>生活类比：</strong>把一批新出厂芯片想象成一批刚下线的汽车——刚开上路的前几百公里最容易暴露装配松动等“出厂暗病”（<strong>早期失效</strong>）；磨合好之后的几年里故障率极低且平稳，偶尔爆胎属于随机意外（<strong>稳定服务期</strong>）；开到十几年后橡胶老化、金属疲劳，各种零件开始集中报废（<strong>加速耗损期</strong>）。
+      </div>
+
+      <div class="diagram-card">
+        <svg viewBox="0 0 740 245" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="724" height="229" rx="10" fill="#fafafe" stroke="#e2e8f0"/>
+          <!-- Shaded regions -->
+          <rect x="70" y="34" width="130" height="156" fill="#fee2e2" opacity="0.55"/>
+          <rect x="200" y="34" width="320" height="156" fill="#dcfce7" opacity="0.55"/>
+          <rect x="520" y="34" width="175" height="156" fill="#dbeafe" opacity="0.6"/>
+          <!-- Axes -->
+          <line x1="70" y1="190" x2="700" y2="190" stroke="#334155" stroke-width="2"/>
+          <line x1="70" y1="190" x2="70" y2="28" stroke="#334155" stroke-width="2"/>
+          <polygon points="700,190 691,185 691,195" fill="#334155"/>
+          <polygon points="70,28 65,37 75,37" fill="#334155"/>
+          <text x="688" y="210" font-size="12.5" font-weight="700" fill="#334155">时间 t</text>
+          <text x="34" y="42" font-size="12.5" font-weight="700" fill="#334155">失效率</text>
+          <text x="38" y="58" font-size="12.5" font-weight="700" fill="#5b21b6">λ(t)</text>
+          <!-- Dashed dividers -->
+          <line x1="200" y1="34" x2="200" y2="190" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
+          <line x1="520" y1="34" x2="520" y2="190" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
+          <!-- Bathtub curve -->
+          <path d="M 78 48 C 102 122, 136 146, 200 148 L 520 148 C 585 146, 632 120, 678 44" fill="none" stroke="#5b21b6" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Region Labels -->
+          <text x="135" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">① 早期失效期</text>
+          <text x="135" y="72" text-anchor="middle" font-size="11.5" fill="#7f1d1d">λ(t) 迅速下降</text>
+          <text x="135" y="90" text-anchor="middle" font-size="11" fill="#475569">工艺缺陷 / 暗病</text>
+          <text x="135" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">工厂老炼筛选剔除</text>
+
+          <text x="360" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">② 稳定服务期（偶然失效期）</text>
+          <text x="360" y="74" text-anchor="middle" font-size="11.5" fill="#14532d">λ(t) ≈ 常数 λ（指数分布区间）</text>
+          <text x="360" y="94" text-anchor="middle" font-size="11.5" fill="#475569">IC 正常工作区间 · 仅偶发随机过应力</text>
+          <text x="360" y="138" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">低而平稳的“浴盆底”</text>
+
+          <text x="608" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">③ 加速耗损期</text>
+          <text x="608" y="72" text-anchor="middle" font-size="11.5" fill="#1e3a8a">λ(t) 快速上升</text>
+          <text x="608" y="90" text-anchor="middle" font-size="11" fill="#475569">老化 / 疲劳 / 退化</text>
+          <text x="608" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">封装损耗寿命终点</text>
+        </svg>
+        <div class="diagram-caption">图 1：封装产品失效率随时间分布的浴盆曲线与三阶段特征（对照第 3 章 Slide 5）</div>
+      </div>
+
+      <ul>
+        <li><strong>工程意义（与第 3 章 Slide 7 呼应）：</strong>工厂在出货前常做<strong>老炼筛选（Burn-in）</strong>，就是故意用高温/加压把“① 早期失效期”的缺陷品提前逼出来踢掉，让交付给客户的芯片直接工作在“② 稳定服务期”；而在实际应用中，真正决定芯片封装寿命上限的，是“③ 加速耗损期”（由热疲劳、电迁移等机理主导）。</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- Q3-5 -->
+  <article class="q-card" id="q3-5">
+    <div class="q-header">
+      <div class="q-num">3-5</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-book">教材 p75 · 练习与思考 3-5</span>
+          <span class="badge badge-ppt">对照：封测第 3 章 Slide 10</span>
+        </div>
+        <h2 class="q-title">封装可靠性试验中，常用的加速测试模型有哪些？</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">✅ 参考答案（可直接抄写整理）</div>
+      <p>封装可靠性加速试验通过施加高于正常工作条件的应力，缩短失效时间并外推正常工况下的寿命。课程中介绍的四种常用加速测试模型如下：</p>
+      <ol>
+        <li><strong>Arrhenius（阿伦尼乌斯）模型：</strong>最常用的<strong>高温耐久性</strong>加速模型，用于描述温度驱动的化学反应、扩散、材料老化等热退化失效。
+          <br />课件表达式：<code>L = A · exp(-E<sub>a</sub> / kT)</code><em>（注：物理上反应速率正比于 exp(-E<sub>a</sub>/kT)，寿命正比于 exp(+E<sub>a</sub>/kT)，答题时可写明温度 T 越高寿命越短的规律）</em>，其中 <code>E<sub>a</sub></code> 为激活能，<code>k</code> 为玻尔兹曼常数，<code>T</code> 为绝对温度，<code>A</code> 为工艺/材料常数。
+        </li>
+        <li><strong>Coffin-Manson（科芬-曼森）模型：</strong>用于描述<strong>温度循环应力下的低周热疲劳寿命</strong>（如焊球/焊点因热膨胀系数 CTE 不匹配产生的周期性塑性剪切应变疲劳）。
+          <br />表达式：<code>N<sub>f</sub> = (1/2) · (Δγ<sub>τ</sub> / 2ε<sub>f</sub>)<sup>1/c</sup></code>，其中 <code>N<sub>f</sub></code> 为失效循环次数，<code>Δγ<sub>τ</sub></code> 为非弹性剪切应变幅，<code>ε<sub>f</sub></code> 为疲劳延性系数，<code>c</code> 为疲劳延性指数（负值）。
+        </li>
+        <li><strong>Peck（佩克）模型：</strong>由大量寿命研究总结的经验模型，用于预测产品在<strong>高温高湿（湿热）环境</strong>中的失效寿命（如金属腐蚀、塑封分层）。
+          <br />表达式：<code>t = A · (RH)<sup>-n</sup> · exp(E<sub>a</sub> / kT)</code>，其中 <code>RH</code> 为相对湿度，<code>n</code> 为湿度加速指数，<code>E<sub>a</sub></code> 为激活能，<code>T</code> 为绝对温度。
+        </li>
+        <li><strong>Black（布莱克）模型：</strong>用于描述金属互连线与焊点凸块在<strong>电流与温度共同作用下的电迁移（EM）寿命</strong>。
+          <br />表达式：<code>MTTF = A · (1 / J<sup>n</sup>) · exp(E<sub>a</sub> / kT)</code>，其中 <code>MTTF</code> 为平均失效前时间，<code>J</code> 为电流密度，<code>n</code> 为电流密度指数，<code>E<sub>a</sub></code> 为激活能，<code>T</code> 为绝对温度。
+        </li>
+      </ol>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度讲解：四大家族的“应力-公式”记忆法</div>
+      <div class="formula-grid">
+        <div class="formula-card">
+          <div class="f-name">Arrhenius · 纯高温</div>
+          <div class="f-math">L = A · e<sup>−E<sub>a</sub>/(kT)</sup></div>
+          <div class="f-desc">高温老化 / 化学反应 / 扩散（PPT原式）</div>
+        </div>
+        <div class="formula-card">
+          <div class="f-name">Coffin-Manson · 温循疲劳</div>
+          <div class="f-math">N<sub>f</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>(<span class="frac"><span class="num">Δγ<sub>τ</sub></span><span class="den">2ε<sub>f</sub></span></span>)<sup>1/c</sup></div>
+          <div class="f-desc">焊点冷热循环低周热疲劳</div>
+        </div>
+        <div class="formula-card">
+          <div class="f-name">Peck · 湿热耦合</div>
+          <div class="f-math">t = A · (RH)<sup>−n</sup> · e<sup>E<sub>a</sub>/(kT)</sup></div>
+          <div class="f-desc">高温高湿腐蚀 / HAST / THB</div>
+        </div>
+        <div class="formula-card">
+          <div class="f-name">Black · 电热耦合</div>
+          <div class="f-math">MTTF = A · <span class="frac"><span class="num">1</span><span class="den">J<sup>n</sup></span></span> · e<sup>E<sub>a</sub>/(kT)</sup></div>
+          <div class="f-desc">高电流密度电迁移（EM）</div>
+        </div>
+      </div>
+
+      <div class="pitfall-box">
+        <strong>⚠️ 极易混淆点提示（Arrhenius 指数正负号）：</strong>第 3 章 Slide 10 表格中 Arrhenius 处印的是 <code>L = A·e<sup>−E<sub>a</sub>/(kT)</sup></code>。从物理本质讲，化学退化速率 <code>R ∝ e<sup>−E<sub>a</sub>/(kT)</sup></code>（温度 <code>T</code> 越高，分子热运动越剧烈，退化越快），而失效寿命 <code>L ∝ 1/R ∝ e<sup>+E<sub>a</sub>/(kT)</sup></code>（与右侧 Peck、Black 公式里的 <code>e<sup>+E<sub>a</sub>/(kT)</sup></code> 完全统一）。因此 <strong>Peck = 湿度幂律 × Arrhenius 寿命项</strong>，<strong>Black = 电流密度幂律 × Arrhenius 寿命项</strong>，一串全记住！
+      </div>
+    </div>
+  </article>
+
+  <!-- Q3-9 -->
+  <article class="q-card" id="q3-9">
+    <div class="q-header">
+      <div class="q-num">3-9</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-book">教材 p75 · 练习与思考 3-9</span>
+          <span class="badge badge-ppt">对照：封测第 3 章 Slide 24</span>
+        </div>
+        <h2 class="q-title">请简述失效分析的内容与基本流程。</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">✅ 参考答案（可直接抄写整理）</div>
+      <p><strong>一、失效分析的内容：</strong></p>
+      <p>失效分析是利用各种分析与测试手段确认封装失效模式和失效机理、分析可能失效原因的系统过程，核心内容包括五个环节：<strong>① 明确失效对象；② 确认失效模式；③ 探究失效机理；④ 推断失效原因；⑤ 提出改进措施。</strong></p>
+      <p><strong>二、基本原则：</strong></p>
+      <p><strong>先外部分析，后内部分析；先进行非破坏性分析，后进行破坏性分析</strong>（防止过早破坏样品导致原始失效证据丢失）。</p>
+      <p><strong>三、基本流程：</strong></p>
+      <ol>
+        <li><strong>失效发生与样品失效情况调查：</strong>收集样品型号、工艺履历、服役环境及失效现场信息；</li>
+        <li><strong>外观检查：</strong>利用光学显微镜等检查封装外壳裂纹、鼓包、腐蚀、引脚变形等外部异常；</li>
+        <li><strong>电特性测试（失效模式确认）：</strong>验证并复现开路、短路、漏电、参数漂移等电学失效模式；</li>
+        <li><strong>非破坏性分析：</strong>在不损坏封装的前提下探查内部缺陷，包括<strong>检漏、X 射线检查（X-Ray）、超声波显微镜扫描（SAT/CSAM）</strong>等；</li>
+        <li><strong>破坏性分析：</strong>按需进行<strong>内部气氛检测、开封（Decap）、电镜内部观察（SEM 等）</strong>；</li>
+        <li><strong>失效定位分析与物理分析：</strong>精确定位故障点，开展微观形貌、剖面与成分物理分析，揭示物理/化学失效机理；</li>
+        <li><strong>失效原因确认与出具失效分析报告：</strong>综合全部证据确认根本原因，输出失效分析报告并给出工艺/设计改进建议。</li>
+      </ol>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度讲解：像法医断案一样做失效分析</div>
+      <div class="analogy">
+        <strong>直观类比：</strong>失效分析就像医院看病 + 刑事侦查：先问病史（<strong>情况调查</strong>）→ 看外伤（<strong>外观检查</strong>）→ 测心电图（<strong>电性测试</strong>）→ 拍 X 光和 B 超（<strong>X-Ray / 超声扫描，非破坏</strong>）→ 万不得已才开刀活检（<strong>开封 + SEM，破坏性</strong>），最后下诊断书开药方（<strong>原因确认与报告</strong>）。如果一上来就“开封”，原本里面的水汽跑了、分层界面被掰裂了，真凶的指纹就全毁了！
+      </div>
+
+      <div class="diagram-card">
+        <svg viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#5b21b6"/>
+            </marker>
+          </defs>
+          <rect x="6" y="6" width="748" height="218" rx="10" fill="#fafafe" stroke="#e2e8f0"/>
+          <!-- Row 1 Left -->
+          <ellipse cx="66" cy="42" rx="46" ry="20" fill="#5b21b6"/>
+          <text x="66" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">失效发生</text>
+          <line x1="112" y1="42" x2="140" y2="42" stroke="#5b21b6" stroke-width="1.8" marker-end="url(#arr-p)"/>
+
+          <rect x="144" y="24" width="150" height="36" rx="6" fill="#ede9fe" stroke="#7c3aed"/>
+          <text x="219" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#2e1065">样品失效情况调查</text>
+          <line x1="219" y1="60" x2="219" y2="76" stroke="#5b21b6" stroke-width="1.8" marker-end="url(#arr-p)"/>
+
+          <rect x="144" y="80" width="150" height="32" rx="6" fill="#ede9fe" stroke="#7c3aed"/>
+          <text x="219" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#2e1065">外观检查</text>
+          <line x1="219" y1="112" x2="219" y2="126" stroke="#5b21b6" stroke-width="1.8" marker-end="url(#arr-p)"/>
+
+          <rect x="114" y="130" width="210" height="32" rx="6" fill="#ddd6fe" stroke="#5b21b6"/>
+          <text x="219" y="150" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2e1065">电特性测试（失效模式确认）</text>
+          <line x1="219" y1="162" x2="219" y2="174" stroke="#5b21b6" stroke-width="1.8" marker-end="url(#arr-p)"/>
+
+          <!-- Non-destructive box -->
+          <rect x="24" y="177" width="328" height="38" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-dasharray="4,2"/>
+          <text x="188" y="191" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">非破坏性分析（优先）</text>
+          <text x="188" y="207" text-anchor="middle" font-size="11" fill="#14532d">检漏 ｜ X 射线检查 ｜ 超声波显微镜扫描（SAT）…</text>
+
+          <line x1="352" y1="196" x2="386" y2="196" stroke="#5b21b6" stroke-width="1.8" marker-end="url(#arr-p)"/>
+
+          <!-- Destructive box -->
+          <rect x="390" y="177" width="346" height="38" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-dasharray="4,2"/>
+          <text x="563" y="191" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">破坏性分析（在后）</text>
+          <text x="563" y="207" text-anchor="middle" font-size="11" fill="#7f1d1d">内部气氛检测 ｜ 开封（Decap）｜ 电镜内部观察（SEM）…</text>
+
+          <!-- Upward path right -->
+          <line x1="518" y1="177" x2="518" y2="164" stroke="#5b21b6" stroke-width="1.8" marker-end="url(#arr-p)"/>
+          <rect x="443" y="130" width="150" height="32" rx="6" fill="#ede9fe" stroke="#7c3aed"/>
+          <text x="518" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#2e1065">失效定位分析</text>
+
+          <line x1="518" y1="130" x2="518" y2="114" stroke="#5b21b6" stroke-width="1.8" marker-end="url(#arr-p)"/>
+          <rect x="443" y="80" width="150" height="32" rx="6" fill="#ede9fe" stroke="#7c3aed"/>
+          <text x="518" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#2e1065">物理分析</text>
+
+          <line x1="518" y1="80" x2="518" y2="62" stroke="#5b21b6" stroke-width="1.8" marker-end="url(#arr-p)"/>
+          <rect x="443" y="24" width="150" height="36" rx="6" fill="#ddd6fe" stroke="#5b21b6"/>
+          <text x="518" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#2e1065">失效原因确认</text>
+
+          <line x1="593" y1="42" x2="626" y2="42" stroke="#5b21b6" stroke-width="1.8" marker-end="url(#arr-p)"/>
+          <ellipse cx="684" cy="42" rx="54" ry="20" fill="#15803d"/>
+          <text x="684" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">失效分析报告</text>
+        </svg>
+        <div class="diagram-caption">图 2：封装失效分析标准流程图（严格对照第 3 章 Slide 24）</div>
+      </div>
+    </div>
+  </article>
+
+  <!-- Q3-E1 -->
+  <article class="q-card" id="q3-e1">
+    <div class="q-header">
+      <div class="q-num extra">3-补1</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-extra">第三章补充题 1</span>
+          <span class="badge badge-ppt">对照：封测第 3 章 Slide 4</span>
+        </div>
+        <h2 class="q-title">分别简述一下封装可靠度、失效分布函数、失效密度函数、失效率的定义。</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">✅ 参考答案（可直接抄写整理）</div>
+      <p>设在初始时刻 <code>t = 0</code> 投入工作的封装样品总数为 <code>N</code>，截至时刻 <code>t</code> 已累计失效的样品数为 <code>n(t)</code>，则四个核心指标定义如下：</p>
+      <ol>
+        <li><strong>封装可靠度 <code>R(t)</code>：</strong>在<strong>规定时间</strong>内、<strong>规定条件</strong>下，封装产品执行<strong>规定功能</strong>并成功完成任务的概率（即“到时刻 <code>t</code> 还没坏的概率”）。
+          <br />表达式：<code>R(t) = [N − n(t)] / N = 1 − F(t)</code>。
+        </li>
+        <li><strong>失效分布函数（累积失效概率）<code>F(t)</code>：</strong>封装产品在规定条件下工作至时刻 <code>t</code> 时<strong>已经发生失效</strong>的概率，与可靠度互补（<code>R(t) + F(t) = 1</code>）。
+          <br />表达式：<code>F(t) = n(t) / N</code>。
+        </li>
+        <li><strong>失效密度函数（失效概率密度）<code>f(t)</code>：</strong>失效分布函数 <code>F(t)</code> 对时间 <code>t</code> 的一阶导数，物理上表示以<strong>全部初始样品 <code>N</code></strong> 为基准，产品在时刻 <code>t</code> 附近单位时间内发生失效的概率。
+          <br />表达式：<code>f(t) = dF(t) / dt = −dR(t) / dt</code>。
+        </li>
+        <li><strong>失效率（瞬时失效率）<code>λ(t)</code>：</strong>工作到时刻 <code>t</code> <strong>尚未失效</strong>的产品，在接下来的单位时间内发生失效的条件概率（即单位时间内失效产品数与当前尚在工作的产品数之比）。
+          <br />表达式：<code>λ(t) = f(t) / R(t) = f(t) / [1 − F(t)]</code>。
+        </li>
+      </ol>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度讲解：分清 <code>f(t)</code> 和 <code>λ(t)</code> 的分母，就彻底通透了</div>
+      <div class="formula-grid">
+        <div class="formula-card">
+          <div class="f-name">可靠度 R(t)</div>
+          <div class="f-math">R(t) = <span class="frac"><span class="num">N − n(t)</span><span class="den">N</span></span></div>
+          <div class="f-desc">到时刻 t 仍存活的比例</div>
+        </div>
+        <div class="formula-card">
+          <div class="f-name">失效分布函数 F(t)</div>
+          <div class="f-math">F(t) = <span class="frac"><span class="num">n(t)</span><span class="den">N</span></span></div>
+          <div class="f-desc">到时刻 t 已失效的比例</div>
+        </div>
+        <div class="formula-card">
+          <div class="f-name">失效密度函数 f(t)</div>
+          <div class="f-math">f(t) = <span class="frac"><span class="num">dF(t)</span><span class="den">dt</span></span></div>
+          <div class="f-desc">对“全部初始 N”的失效速率</div>
+        </div>
+        <div class="formula-card">
+          <div class="f-name">失效率 λ(t)</div>
+          <div class="f-math">λ(t) = <span class="frac"><span class="num">f(t)</span><span class="den">R(t)</span></span> = <span class="frac"><span class="num">f(t)</span><span class="den">1−F(t)</span></span></div>
+          <div class="f-desc">对“当前活着样品”的失效速率</div>
+        </div>
+      </div>
+
+      <ul>
+        <li><strong>可靠度“三要素”（Slide 4）：</strong>写可靠度定义时必须点出<strong>规定时间</strong>（工作时间/循环次数或日历时间）、<strong>规定条件</strong>（环境条件和工作条件）、<strong>规定功能</strong>（技术性能指标）三者缺一不可。</li>
+        <li><strong>老师重点批注（Slide 4）：</strong><code>f(t)</code> 是看全部初始样品（包含前面已经坏了的）在 <code>t</code> 时刻单位时间失效了多少；<code>λ(t)</code> 只看<strong>当前还活着的这批样品</strong>接下来变坏的速度，因此 <code>R(t)</code> 与 <code>λ(t)</code> 构成<strong>条件概率关系</strong>。</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- Q3-E2 -->
+  <article class="q-card" id="q3-e2">
+    <div class="q-header">
+      <div class="q-num extra">3-补2</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-extra">第三章补充题 2</span>
+          <span class="badge badge-ppt">对照：封测第 3 章 Slide 11–12</span>
+        </div>
+        <h2 class="q-title">电子产品的主要可靠性设计指标有哪一些？请总结一下。</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">✅ 参考答案（可直接抄写整理）</div>
+      <p><strong>一、顶层四大类指标（Slide 11）：</strong></p>
+      <p>电子产品的可靠性设计指标是开展可靠性设计的首要目标，总体涵盖四个维度：<strong>① 主要性能参数指标；② 环境适应性指标；③ 可靠性指标（失效率、寿命等）；④ 主要失效模式控制指标</strong>（针对各类应力下的关键失效模式进行控制）。</p>
+      <p><strong>二、按环境应力类型分解的主要可靠性设计指标汇总（Slide 12）：</strong></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:20%;">环境应力类型</th>
+              <th style="width:40%;">可靠性指标（长期工作 / 疲劳退化）</th>
+              <th style="width:40%;">环境适应性指标（极端应力耐受能力）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>温度</strong></td>
+              <td>基本失效率、退化寿命、热疲劳寿命</td>
+              <td>瞬态极限高温、极限温冲（次数）</td>
+            </tr>
+            <tr>
+              <td><strong>机械应力</strong></td>
+              <td>振动疲劳（寿命）</td>
+              <td>极限机械冲击（次数）、极限离心力（次数 / 加速度）</td>
+            </tr>
+            <tr>
+              <td><strong>湿度</strong></td>
+              <td>腐蚀寿命、迁移寿命（电化学迁移等）</td>
+              <td>放电打火极限湿度、露点极限低温</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>三、延伸分解维度与制定原则（Slide 12–13）：</strong>在完整指标分解体系中，除上述热设计、机械可靠性与耐潮湿设计指标外，还需兼顾<strong>抗电磁干扰（EMC）指标、抗辐射加固指标及多应力耦合控制指标</strong>；制定时需综合权衡使用环境、验证方法、设计能力、成本及开发周期。</p>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度讲解：为什么一定要把“可靠性”和“环境适应性”分开列？</div>
+      <ul>
+        <li><strong>环境适应性 = 扛不扛得住“一次或数次极限暴击”</strong>（例如芯片过回流焊或汽车引擎盖下的瞬态极限高温、手机跌落的极限机械冲击、潮湿结露下的放电打火）；</li>
+        <li><strong>可靠性 = 扛不扛得住“日复一日的慢性内耗”</strong>（例如几年开关机累积的焊点热疲劳寿命、长期通电潮湿下的电化学腐蚀/迁移寿命、车载长期微振动的振动疲劳寿命）。</li>
+        <li><strong>记忆口诀：</strong>三应力（<strong>温、机、湿</strong>）× 两列（<strong>长期寿命</strong> vs <strong>极限耐受</strong>），恰好就是第 3 章 Slide 12 整张核心表！</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ==================== 第二部分：第四章 ==================== -->
+  <div class="part-divider">
+    <span>第二部分 · 第四章《热管理技术》（教材 p100：4-2）</span>
+  </div>
+
+  <!-- Q4-2 -->
+  <article class="q-card" id="q4-2">
+    <div class="q-header">
+      <div class="q-num">4-2</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-book">教材 p100 · 练习与思考 4-2</span>
+          <span class="badge badge-ppt">对照：封测第 4 章 Slide 5–9</span>
+        </div>
+        <h2 class="q-title">试写出几种电子封装层级，并总结各种封装层级的热管理技术。</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">✅ 参考答案（可直接抄写整理）</div>
+      <p>电子封装热管理通常划分为三个层级：<strong>芯片级（一级）、板卡级（二级）和系统级（三级）</strong>，各层级关注重点与代表性热管理技术总结如下：</p>
+      <ol>
+        <li><strong>芯片级封装热管理：</strong>重点解决芯片与封装内部的高热流密度与微型化散热挑战，降低关键结温。
+          <ul>
+            <li><strong>微型热管理理念：</strong>采用<strong>点冷却（热点靶向冷却）</strong>精准冷却局部高热流区域、微观传热优化及半导体工艺兼容的集成化散热；</li>
+            <li><strong>微尺度散热结构：</strong>如<strong>微通道散热</strong>（利用 0.5–410 μm 微管大幅增加换热表面积）、<strong>微型毛细结构</strong>（冷却能力可达 100 W/cm²）；</li>
+            <li><strong>纳米材料增强与微冷冻机：</strong>采用高导热纳米材料（如纳米金刚石薄膜 <code>k≈2000 W/(m·K)</code>、碳纳米管 CNT <code>k&gt;5000 W/(m·K)</code>），以及薄膜热电冷却器（TEC）、微型斯特林循环冰箱等；</li>
+            <li><strong>无引线框架散热优化：</strong>采用多层布线金属基板（设空腔）、金属盲孔垂直导热、散热片通过粘片胶直连芯片底面、增设散热锡球与热通道以减小热阻。</li>
+          </ul>
+        </li>
+        <li><strong>板卡级封装热管理：</strong>重点通过 PCB 或封装载体将热量高效扩散并传递至机箱/散热器。
+          <ul>
+            <li><strong>热仿真早期介入与布局优化：</strong>在系统架构阶段利用计算流体动力学（CFD）仿真预测气流与温度场，提前识别热点并优化器件布局；</li>
+            <li><strong>PCB 导热结构与材料优化：</strong>增加内部<strong>铜层</strong>（利用铜的优良导热性展宽热扩散）、设置<strong>散热孔（热通孔、盲孔、埋孔）</strong>实现垂直导热、选用<strong>绝缘金属基板（IMS）</strong>或其他高导热基板材料，并配合铜/铝散热器与热界面材料（TIM）。</li>
+          </ul>
+        </li>
+        <li><strong>系统级封装热管理：</strong>重点利用整机热交换器将热量最终散发至外界环境，分为被动与主动两大类。
+          <ul>
+            <li><strong>被动热管理技术</strong>（无需输入功率、可靠且易实现，但散热能力有限）：① 自然对流；② 热辐射；③ 热传导；④ 新兴被动技术（热管/均热板毛细管传热、相变材料储热等）；</li>
+            <li><strong>主动热管理技术</strong>（需输入功率，提供更高散热能力，但结构更复杂、可靠性略低）：① 外部强迫对流（风扇/鼓风机风冷）；② 循环泵驱动液冷（冷板、浸没、射流冲击）；③ 冷却机和冷却器等。</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度讲解：用“串联热阻接力赛”看懂三级热管理</div>
+      <div class="analogy">
+        <strong>数模电类比：</strong>热量从芯片结区传到空气，就像电流流过一串串联电阻（<code>ΔT = P · R<sub>th</sub></code>）：<strong>芯片级</strong>负责把集中在一个针尖上的“热点热量”摊开并导出来；<strong>板卡级</strong>负责把热量沿着 PCB 铜箔和过孔铺大面积；<strong>系统级</strong>负责用风扇或水冷把热量最终“甩”到机箱外的空气中。任何一棒热阻过大，芯片结温 <code>T<sub>j</sub></code> 就会超标！
+      </div>
+
+      <div class="diagram-card">
+        <svg viewBox="0 0 760 150" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr-h" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c"/>
+            </marker>
+          </defs>
+          <rect x="6" y="6" width="748" height="138" rx="10" fill="#fafafe" stroke="#e2e8f0"/>
+          <!-- Level 1 -->
+          <rect x="20" y="24" width="215" height="102" rx="10" fill="#fef2f2" stroke="#ef4444" stroke-width="1.6"/>
+          <text x="127" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">① 芯片级（封装内部）</text>
+          <text x="127" y="68" text-anchor="middle" font-size="11.5" fill="#334155">热点靶向冷却 · 微通道/微毛细</text>
+          <text x="127" y="87" text-anchor="middle" font-size="11.5" fill="#334155">纳米金刚石/CNT · 薄膜 TEC</text>
+          <text x="127" y="106" text-anchor="middle" font-size="11.5" fill="#334155">无引线框架盲孔 / 散热锡球</text>
+
+          <line x1="235" y1="75" x2="269" y2="75" stroke="#ea580c" stroke-width="2.5" marker-end="url(#arr-h)"/>
+          <text x="252" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c2410c">TIM</text>
+
+          <!-- Level 2 -->
+          <rect x="274" y="24" width="215" height="102" rx="10" fill="#fff7ed" stroke="#f97316" stroke-width="1.6"/>
+          <text x="381" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">② 板卡级（PCB / 基板）</text>
+          <text x="381" y="68" text-anchor="middle" font-size="11.5" fill="#334155">早期 CFD 热仿真与热点布局</text>
+          <text x="381" y="87" text-anchor="middle" font-size="11.5" fill="#334155">增加铜层 · 散热通孔/盲埋孔</text>
+          <text x="381" y="106" text-anchor="middle" font-size="11.5" fill="#334155">绝缘金属基板 IMS · 铜铝散热器</text>
+
+          <line x1="489" y1="75" x2="523" y2="75" stroke="#ea580c" stroke-width="2.5" marker-end="url(#arr-h)"/>
+          <text x="506" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c2410c">热流</text>
+
+          <!-- Level 3 -->
+          <rect x="528" y="24" width="212" height="102" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+          <text x="634" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">③ 系统级（机箱 → 环境）</text>
+          <text x="634" y="68" text-anchor="middle" font-size="11.5" fill="#334155">被动：自然对流/辐射/热管/相变</text>
+          <text x="634" y="87" text-anchor="middle" font-size="11.5" fill="#334155">主动：强迫风冷 / 循环泵液冷</text>
+          <text x="634" y="106" text-anchor="middle" font-size="11.5" fill="#334155">冷却机与整机热交换器</text>
+        </svg>
+        <div class="diagram-caption">图 3：电子封装芯片级 → 板卡级 → 系统级三级热管理接力路径（对照第 4 章 Slide 5–9）</div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ==================== 第三部分：第五章 ==================== -->
+  <div class="part-divider">
+    <span>第三部分 · 第五章《单芯片和多芯片封装技术》（教材 p124：5-1、5-2、5-5 + 补充题 ×1）</span>
+  </div>
+
+  <!-- Q5-1 -->
+  <article class="q-card" id="q5-1">
+    <div class="q-header">
+      <div class="q-num">5-1</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-book">教材 p124 · 练习与思考 5-1</span>
+          <span class="badge badge-ppt">对照：封测第 5 章 Slide 5–6、9、15、18</span>
+        </div>
+        <h2 class="q-title">集成电路封装分为几级？简述单芯片与多芯片封装技术的定义与分类。</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">✅ 参考答案（可直接抄写整理）</div>
+      <p><strong>一、集成电路（电子）封装分为三个级别（Slide 6）：</strong></p>
+      <ol>
+        <li><strong>一级封装（Level 1，芯片级封装）：</strong>将裸芯片用适当形式封装并引出 I/O 端口，通过引线键合、载带自动键合（TAB）或倒装芯片键合将芯片焊区与封装外引脚互连，形成可组装的元器件（包含单芯片封装与多芯片组件）。</li>
+        <li><strong>二级封装（Level 2，板级封装）：</strong>采用通孔安装（PTH）或表面贴装技术（SMT），将一级封装后的元器件与其他电子元件装配互连到印刷电路板（PCB）或基板上。</li>
+        <li><strong>三级封装（Level 3，系统级封装）：</strong>将多个二级电路板组合并连接到主电路板/背板及机箱中，构成完整的电子整机产品。</li>
+      </ol>
+      <p><strong>二、单芯片封装（SCP）的定义与分类（Slide 5、8、9）：</strong></p>
+      <ul>
+        <li><strong>定义：</strong>在一个独立封装体内仅封装<strong>一颗裸芯片</strong>，将其固定在引线框架或基板上并引出管脚、实施保护的封装形式（目前仍占系统封装约 80%）。</li>
+        <li><strong>分类：</strong>
+          <br />① 按安装演进阶段：针脚插装型（PTH）、表面贴装型（SMT）、高密度阵列型（BGA 等）；
+          <br />② 按常见封装外形：双列直插式封装（DIP）、单列直插封装（SIP）、小外形封装（SOP）、四边引线扁平封装（QFP）、塑料有引线芯片载体（PLCC）、球栅阵列（BGA）以及先进倒装/晶圆级封装（WLCSP）等。
+        </li>
+      </ul>
+      <p><strong>三、多芯片封装（MCP / MCM）的定义与分类（Slide 5、15、18、24、57）：</strong></p>
+      <ul>
+        <li><strong>定义：</strong>在<strong>同一个封装体内</strong>将两颗或多颗集成电路裸芯片（及片式无源元件）通过高密度多层互连基板或堆叠互连组装在一起，形成完整电路或子系统的封装技术。</li>
+        <li><strong>分类：</strong>
+          <br />① 按基板材料与布线工艺（IPC 三大类 MCM）：<strong>层压介质型 MCM-L</strong>（有机多层 PCB 路线）、<strong>陶瓷/玻璃陶瓷型 MCM-C</strong>（厚膜/共烧陶瓷）、<strong>薄膜沉积型 MCM-D</strong>（硅/陶瓷/金属基底上交替沉积金属与高分子薄膜，布线密度最高）；
+          <br />② 按空间堆叠与系统形态：二维平面并排（2D MCM）、2.5D（硅转接板/中介层）、三维堆叠（3D MCM / TSV / 堆叠 MCP）以及系统级封装（SiP）等。
+        </li>
+      </ul>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度讲解：三个高频易混词区分</div>
+      <div class="pitfall-box">
+        <strong>⚠️ 注意区分 <code>SIP</code>（全大写）与 <code>SiP</code>（小写 i）！</strong>第 5 章 Slide 9 里的 <code>SIP</code> 是 <em>Single In-line Package</em>（单列直插单芯片封装，属于老式插针封装）；而 Slide 26 里的 <code>SiP</code> 是 <em>System-in-Package</em>（系统级封装，属于先进多芯片封装）。手写作业时大小写千万别写混！另外，电子封装 3 级是从“裸片 → 器件 → PCB → 整机”，有些教材把“芯片内部互连”称为 0 级封装，本题严格按课件第 5 章 Slide 6 回答<strong>三级（Level 1 / 2 / 3）</strong>即可。
+      </div>
+    </div>
+  </article>
+
+  <!-- Q5-2 -->
+  <article class="q-card" id="q5-2">
+    <div class="q-header">
+      <div class="q-num">5-2</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-book">教材 p124 · 练习与思考 5-2</span>
+          <span class="badge badge-ppt">对照：封测第 5 章 Slide 10、13–14</span>
+        </div>
+        <h2 class="q-title">芯片封装的功能是什么？芯片封装技术包含哪些关键步骤？</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">✅ 参考答案（可直接抄写整理）</div>
+      <p><strong>一、芯片封装的四大功能（Slide 10）：</strong></p>
+      <ol>
+        <li><strong>信号传递（信号分配）：</strong>通过内部连线在芯片及外部元器件间传递电信号，尽量缩短互连路径以减少信号延迟、损耗与高频串扰；</li>
+        <li><strong>能量传递（电源分配）：</strong>有效分配和导通电源电压与接地回路，使芯片与外部电路沟通并优化内部能耗；</li>
+        <li><strong>散热通道：</strong>利用封装结构与高导热材料将芯片工作产生的热量及时导出，大功率器件还可配合散热板、风冷或液冷降温；</li>
+        <li><strong>机械支撑和保护：</strong>为脆弱的裸芯片及内部互连提供可靠的机械支撑，并隔离湿气、灰尘、化学腐蚀与机械冲击等外界环境。</li>
+      </ol>
+      <p><strong>二、芯片封装技术的五大关键工艺步骤（Slide 13–14）：</strong></p>
+      <ol>
+        <li><strong>晶圆减薄（背面研磨）：</strong>切片前利用研磨机将硅晶圆背面减薄至 <strong>50–200 μm</strong>，以减小封装厚度并改善芯片散热；</li>
+        <li><strong>划片切割（晶圆切割）：</strong>使用切割机将减薄后的晶圆沿划片道切割分离成单个独立的裸芯片（Chip / Die）；</li>
+        <li><strong>贴片工艺（芯片贴装）：</strong>利用贴片机将单颗裸芯固定在基板或引线框架上，常用方法有<strong>共晶粘贴法、焊接粘贴法、导电胶粘贴法和玻璃胶粘贴法</strong>；</li>
+        <li><strong>芯片互连（键合）：</strong>利用键合机将芯片焊盘与封装外壳/基板 I/O 引脚进行电气连接，常见方法包括<strong>引线键合（WB）、载带自动键合（TAB）和倒装芯片键合（FCB）</strong>；</li>
+        <li><strong>成型技术（塑封/密封）：</strong>利用注塑机等设备，采用塑料、陶瓷或金属封装材料将芯片、引线及内腿包裹密封，实现机械保护与环境隔离（后续再经切筋成型、激光打标与成品测试出厂）。</li>
+      </ol>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度讲解：为什么一定要先“减薄”再“切割”？</div>
+      <ul>
+        <li><strong>散热与轻薄双重诉求：</strong>原始 8/12 英寸晶圆厚约 700–800 μm，以防前道光刻搬运碎裂；但芯片真正起作用的有源电路只在表面几微米内，底下全是“热阻大且占厚度”的多余衬底硅。减薄到 50–200 μm 后，不仅手机能做薄、3D 堆叠能叠多层，而且硅片垂直热阻 <code>R<sub>th</sub> = L/(kA)</code> 成倍下降！</li>
+        <li><strong>串联记忆：</strong><code>磨（减薄）→ 切（划片）→ 贴（装片）→ 连（互连）→ 封（成型）</code>，五个动词刚好覆盖整条传统后道封测主线。</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- Q5-5 -->
+  <article class="q-card" id="q5-5">
+    <div class="q-header">
+      <div class="q-num">5-5</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-book">教材 p124 · 练习与思考 5-5</span>
+          <span class="badge badge-ppt">对照：封测第 5 章 Slide 26–27、57</span>
+        </div>
+        <h2 class="q-title">系统级多芯片模块封装有哪些？分析 SiP 和 SoC 的异同点。</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">✅ 参考答案（可直接抄写整理）</div>
+      <p><strong>一、系统级多芯片模块封装（SiP 体系）涵盖的主要技术形式（Slide 27）：</strong></p>
+      <p>现代系统级封装（SiP）已超越单一封装形式，主要涵盖以下五类典型技术：</p>
+      <ol>
+        <li><strong>封装堆叠（PoP，Package on Package）：</strong>垂直堆叠多个独立封装体（如处理器与存储器），封装层间通过焊球互连，各层可单独测试且显著减小占板面积；</li>
+        <li><strong>芯片堆叠（CoC，Chip on Chip）：</strong>将多颗裸芯片水平或垂直堆叠，借助硅通孔（TSV）、微凸点（Micro-bump）等实现三维高密度短距互连；</li>
+        <li><strong>晶圆级封装（WLP）：</strong>直接在整片晶圆上完成封装与重布线后再切割，提高封装效率并实现极小体积；</li>
+        <li><strong>硅通孔（TSV）三维封装：</strong>在硅基板/芯片内部制作垂直导电通孔，实现 2.5D/3D 垂直互连，大幅降低信号延迟与封装体积；</li>
+        <li><strong>埋入式基板技术：</strong>将电阻、电容等无源元件直接埋入封装基板内部，减少表贴元件数量、提升集成度与可靠性。</li>
+      </ol>
+      <p><strong>二、SiP（系统级封装）与 SoC（片上系统）的异同点分析（Slide 26）：</strong></p>
+      <p><strong>1. 相同点：</strong>二者都是为实现电子系统<strong>小型化、微型化、高集成度与高性能</strong>而发展起来的产物，最终目标都是在单个封装器件内实现一个完整系统或子系统的功能。</p>
+      <p><strong>2. 不同点：</strong></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:18%;">对比维度</th>
+              <th style="width:41%;">SiP（系统级封装）</th>
+              <th style="width:41%;">SoC（片上系统）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>实现架构</strong></td>
+              <td>将多个不同功能的芯片及无源器件在封装基板上并排或堆叠装配集成</td>
+              <td>将所有功能模块在单一硅片上通过前道集成电路工艺单片集成（一芯一系统）</td>
+            </tr>
+            <tr>
+              <td><strong>工艺与材料兼容性</strong></td>
+              <td>极强：可灵活异构集成不同工艺节点及数字/模拟/射频/MEMS/光学器件</td>
+              <td>受限：受限于同一半导体制造工艺与材料体系，异质集成困难</td>
+            </tr>
+            <tr>
+              <td><strong>性能与芯片尺寸</strong></td>
+              <td>互连密度略逊于片上布线，但单颗 Die 尺寸小</td>
+              <td>片上布线密度极高、速度极快，但单颗 Die 面积大</td>
+            </tr>
+            <tr>
+              <td><strong>开发成本与周期</strong></td>
+              <td>可复用成熟裸芯，研发成本较低、开发周期短</td>
+              <td>需全芯片流片与复杂验证，开发成本高、周期长</td>
+            </tr>
+            <tr>
+              <td><strong>良率与测试</strong></td>
+              <td>单颗小芯片良率高，但多芯封装后系统级测试与故障定位较复杂</td>
+              <td>大面积单芯片制造良率较低（受缺陷密度影响显著）</td>
+            </tr>
+            <tr>
+              <td><strong>技术发展路线</strong></td>
+              <td><strong>超越摩尔定律（More than Moore）</strong>的重要路径</td>
+              <td><strong>延续摩尔定律（More Moore）</strong>微缩发展的产物</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度讲解：为什么今天“SoC + SiP”往往联手打天下？</div>
+      <div class="analogy">
+        <strong>直观类比：</strong><strong>SoC</strong> 像把客厅、厨房、卧室全在一整块巨石上精雕出来——房间之间零距离走动最快，但只要凿坏一角整块石头就报废（良率低、造价天价）；<strong>SiP</strong> 像高密度模块化精装公寓——CPU 用最贵的 3nm 工艺做、模拟/电源用便宜的 28nm 做、射频用 GaAs 做，最后拼进同一套小房子里，既省钱又快上市！
+      </div>
+      <ul>
+        <li><strong>与 Chiplet（芯粒）的关联（Slide 57）：</strong>当先进制程（3nm/2nm）单颗大 SoC 撞上光罩面积极限和良率墙，业界把大 SoC 拆成多个小裸片（Chiplet），再用 2.5D/3D SiP 封装互连起来，正是 SoC 思想与 SiP 技术的深度融合。</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- Q5-E1 -->
+  <article class="q-card" id="q5-e1">
+    <div class="q-header">
+      <div class="q-num extra">5-补</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-extra">第五章补充题</span>
+          <span class="badge badge-ppt">对照：封测第 5 章 Slide 22–23（原题对应页）</span>
+        </div>
+        <h2 class="q-title">阐述多芯片封装（MCP）相较于传统封装的核心优势及面临的关键问题。</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">✅ 参考答案（可直接抄写整理）</div>
+      <p><strong>一、相较于传统单芯片封装的核心优势（6 点）：</strong></p>
+      <ol>
+        <li><strong>集成度更高、体积更小：</strong>将多颗功能裸晶、存储与无源器件集成于同一封装内，相比多颗传统独立封装贴在 PCB 上，大幅节省板级面积与整机重量（封装效率可从传统 DIP/QFP 的约 10% 提升至 80% 甚至更高）；</li>
+        <li><strong>信号链路更短、电气性能提升：</strong>芯片间互连距离远短于 PCB 走线，显著减小传输延迟、寄生电容与寄生电感，提高系统带宽与信号完整性（SI）；</li>
+        <li><strong>功耗降低：</strong>片间互连电阻与负载电容减小，降低了高速数据传输的动态功耗，且便于多芯片电源域统一协同设计；</li>
+        <li><strong>异构集成能力强：</strong>可灵活混合不同工艺节点与材料体系的芯片（逻辑 + 存储 + 射频 + 传感器），规避全集成大 SoC 的流片高成本与工艺兼容难题；</li>
+        <li><strong>系统设计灵活、缩短开发周期：</strong>可直接复用成熟裸晶，通过封装级组合快速构建系统功能，降低研发风险与上市时间；</li>
+        <li><strong>简化板级设计：</strong>减轻 PCB 高密度布线压力，减少外围分立元件数量与焊点总数，简化整机组装工序。</li>
+      </ol>
+      <p><strong>二、面临的关键问题（6 点）：</strong></p>
+      <ol>
+        <li><strong>热管理难度大：</strong>多颗发热芯片集中在狭小封装空间内导致热流密度叠加，且不同芯片功耗差异大，易产生局部热点与不均热应力，威胁可靠性；</li>
+        <li><strong>多物理场协同设计与仿真复杂：</strong>必须同步兼顾电路、信号完整性（SI）、电源完整性（PI）、热学与力学多物理场耦合，芯片间时序、噪声串扰与电源噪声耦合风险显著上升；</li>
+        <li><strong>良率与测试难度上升：</strong>封装内任意一颗裸晶失效都可能导致整个 MCP 报废（复合良率风险），多芯协同测试与故障定位困难、测试成本高；</li>
+        <li><strong>工艺与可靠性风险高：</strong>不同裸晶、基板与介质材料之间存在热膨胀系数（CTE）不匹配，温度循环下易产生热应力，引发界面脱粘分层、RDL 断裂、凸点疲劳失效及封装翘曲等问题；</li>
+        <li><strong>供应链、标准化与成本问题：</strong>依赖多来源裸晶协同及严格的<strong>已知合格芯片（KGD）</strong>供应保障；先进高密度基板与互连工艺昂贵，在低批量场景下成本反而高于传统封装；</li>
+        <li><strong>跨芯片接口、IP 与验证复杂：</strong>多芯片间接口协议、电源分配、故障隔离设计以及跨芯片系统验证与版本管理均更加复杂。</li>
+      </ol>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度讲解：一道必考大题背后的“复合良率（KGD）铁律”</div>
+      <p><strong>为什么 KGD（Known Good Die，已知合格裸芯）对 MCP 是生死线？</strong></p>
+      <p>用简单概率算一笔账：假设单颗裸片出厂良率为 <code>Y = 90%</code>，如果把 5 颗裸片放进同一个 MCP 封装里（不做提前筛选），整个 MCP 全部正常的概率就暴跌为 <code>0.9<sup>5</sup> = 59.0%</code>！只要坏了其中 1 颗，另外 4 颗昂贵好芯片连同高密度基板全部一起报废。这就是为什么 MCP 必须在封入前进行严格的晶圆级 KGD 筛选。</p>
+    </div>
+  </article>
+
+  <!-- ==================== 第四部分：第六章 ==================== -->
+  <div class="part-divider">
+    <span>第四部分 · 第六章《集成电路与晶圆级封装》（教材 p172：6-2、6-3 + 补充题 ×2）</span>
+  </div>
+
+  <!-- Q6-2 -->
+  <article class="q-card" id="q6-2">
+    <div class="q-header">
+      <div class="q-num">6-2</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-book">教材 p172 · 练习与思考 6-2</span>
+          <span class="badge badge-ppt">对照：封测第 6 章 Slide 14–15</span>
+        </div>
+        <h2 class="q-title">倒装键合相比引线键合优势有哪些？</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">✅ 参考答案（可直接抄写整理）</div>
+      <p>倒装键合（Flip Chip，倒装焊）舍弃了金属键合引线，在芯片焊盘或 RDL 上制作金属凸块并将芯片倒置直接焊接在基板上。相较于传统引线键合（Wire Bonding），其核心优势包括：</p>
+      <ol>
+        <li><strong>I/O 密度高、封装外形更小：</strong>引线键合的焊盘只能排布在芯片四周边缘（受限于周长 <code>∝ 4a</code>），且需预留弧线扇出空间；倒装焊可在整个芯片有源面上采用<strong>面阵列排布</strong>（受限于面积 <code>∝ a²</code>），在相同芯片尺寸下支持极高 I/O 数量，封装占地面积与厚度更小；</li>
+        <li><strong>互连长度大幅缩短、电性能极大改善：</strong>采用微小金属凸块垂直直接互连，互连长度从毫米级缩短至数十微米级，<strong>互连寄生电阻（R）和寄生电感（L）大幅降低</strong>，信号延迟更小、高频信号完整性（SI）和电源完整性（PI，抑制同步开关噪声）显著提升；</li>
+        <li><strong>散热效果更优：</strong>芯片有源面朝下、<strong>硅芯片背面可直接裸露</strong>并与空气、热界面材料（TIM）或金属散热盖（Heat Spreader）紧密接触，形成极低热阻的顶部直接散热通道（无需像正装引线键合那样穿过低导热塑封料或底部贴片胶）；</li>
+        <li><strong>高效率批量互连（工艺优势）：</strong>引线键合需逐根“打线”，I/O 越多耗时越长；倒装焊通过一次回流焊接即可同时完成成千上万个凸点的并行电气与机械互连，且焊料熔融表面张力具有自对准效应，并消除了塑封冲丝、塌丝风险。</li>
+      </ol>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度讲解：为什么高端 CPU/GPU 几乎清一色采用倒装焊？</div>
+      <ul>
+        <li><strong>电路直觉（<code>V = L · di/dt</code>）：</strong>现代 CPU/GPU 功耗动辄数百瓦、工作频率数 GHz、瞬态电流变化率 <code>di/dt</code> 极大。如果用几毫米长的细金线（单根寄生电感约 <code>1–3 nH</code>）供电，瞬间开关噪声 <code>ΔV = L·di/dt</code> 会直接把电源电压拉塌导致逻辑翻转！换成几十微米高的倒装凸块阵列，电感降到 <code>&lt; 0.1 nH</code> 甚至几十 pH 级，且电源/地凸块可以直接布置在芯片正中央的耗电核心下方，彻底解决高速电性能与电源分配瓶颈。</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- Q6-3 -->
+  <article class="q-card" id="q6-3">
+    <div class="q-header">
+      <div class="q-num">6-3</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-book">教材 p172 · 练习与思考 6-3</span>
+          <span class="badge badge-ppt">对照：封测第 6 章 Slide 25、27–29、43–45</span>
+        </div>
+        <h2 class="q-title">晶圆级扇出封装面临的三个技术挑战是什么？分别说明为什么是挑战。</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">✅ 参考答案（可直接抄写整理）</div>
+      <p>晶圆级扇出封装（Fan-Out WLP，如 eWLB、InFO）虽然突破了扇入型 I/O 数量受限于芯片面积的瓶颈，但面临以下<strong>三个核心技术挑战</strong>（Slide 29）：</p>
+      <ol>
+        <li><strong>焊球的热力学问题：</strong>
+          <br /><em>为什么是挑战：</em>扇出型封装省去了传统有机基板，芯片五面被环氧塑封料（EMC）包裹，RDL 与焊球直接延伸到芯片外围的塑封区并贴装至 PCB。由于硅芯片（CTE≈2.6 ppm/℃）、塑封料（CTE 较高且在 <code>T<sub>g</sub></code> 附近突变）、铜 RDL 与 PCB（CTE≈16–18 ppm/℃）之间存在显著的热膨胀系数失配，且扇出区最外围焊球<strong>距离芯片中性点（DNP）更远</strong>，在回流焊和服役温度循环中承受更大的热剪切应力与应变集中，极易诱发焊球热疲劳开裂、RDL 断裂或界面分层，严重威胁板级可靠性。
+        </li>
+        <li><strong>芯片位置精度问题（芯片偏移 / Die Shift）：</strong>
+          <br /><em>为什么是挑战：</em>在典型的“芯片先装（Chip-First）”扇出工艺（如 eWLB）中，需先将切割好的已知合格裸片贴装到临时载片上，再进行高温高压塑封成型。在塑封料流动冲刷、热固化收缩以及后续热制程中，原本精确定位的芯片会发生不可控的平面位移或旋转（<strong>Die Shift</strong>）。由于后续 RDL 需要用整片晶圆光刻一次性对准成百上千颗芯片上的微米级焊盘，微小的芯片偏移就会导致 RDL 导通孔对准偏差、接触不良甚至开路/短路，严重拉低良率（为此往往需引入昂贵的逐片自适应光刻补偿或改用更复杂的 RDL-First 工艺）。
+        </li>
+        <li><strong>晶圆的翘曲问题（Wafer Warpage）：</strong>
+          <br /><em>为什么是挑战：</em>扇出重构晶圆是由大面积塑封料（EMC）和离散硅芯片拼接而成的非均匀异质复合体，且正反面层叠结构高度不对称（正面覆盖多层介电质与铜 RDL）。在塑封固化收缩（化学收缩）及各道高温制程冷却时的 CTE 失配共同作用下，重构晶圆会产生显著的面外弯曲翘曲（如 Slide 45 仿真中 300 mm 晶圆翘曲可达 0.5 mm 以上）。过大的翘曲会导致自动化设备真空吸盘吸不住、机械手传送破片、光刻曝光景深（DOF）不足引起局部离焦、涂胶/电镀膜厚不均，甚至直接导致后续晶圆键合/解键合与划片失败。
+        </li>
+      </ol>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度讲解：三个挑战其实同根同源！</div>
+      <div class="analogy">
+        <strong>一语道破根源：</strong>这三大挑战背后藏着同一个“幕后黑手”——<strong>重构晶圆里“硅 + 塑封料（EMC）+ 铜 RDL”的热失配与固化收缩</strong>！
+        <br />① 塑封固化一收缩，就把芯片拉歪了 → <strong>芯片位置精度（Die Shift）</strong>；
+        <br />② 整张 12 寸重构大圆片一热胀冷缩，上下拉扯不对称就弯成“薯片” → <strong>晶圆翘曲（Warpage）</strong>；
+        <br />③ 切下来贴到 PCB 上冷热循环，最外圈的扇出焊球被扯得最狠 → <strong>焊球热力学疲劳</strong>。
+      </div>
+      <ul>
+        <li><strong>延伸对照（Slide 28）：</strong>为什么业界后来发明了 <strong>RDL-First（先做 RDL 后倒装贴芯片）</strong>？核心目的之一就是避开塑封冲刷导致的 Die Shift，先在平整硬挺的玻璃载片上做好超高精度细线宽 RDL，再把芯片像倒装焊一样精准贴上去！</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- Q6-E1 -->
+  <article class="q-card" id="q6-e1">
+    <div class="q-header">
+      <div class="q-num extra">6-补1</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-extra">第六章补充题 1</span>
+          <span class="badge badge-ppt">对照：封测第 5 章 Slide 11 · 第 6 章 Slide 23–29、34–35、43–45</span>
+        </div>
+        <h2 class="q-title">阐述晶圆级封装（WLP）相较于传统封装的核心优势及面临的关键问题。</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">✅ 参考答案（可直接抄写整理）</div>
+      <p>晶圆级封装（WLP）改变传统“先划片、再单颗封装”的模式，直接在整片晶圆上批量完成重布线（RDL）、凸块制备、封装及测试后再切割成单颗器件。</p>
+      <p><strong>一、相较于传统封装的核心优势：</strong></p>
+      <ol>
+        <li><strong>极致轻薄小型化、高封装效率：</strong>省去了传统引线框架、有机基板和厚重塑封外壳，尤其是扇入型 WLCSP 封装尺寸几乎与裸芯片尺寸一致（1:1），极大节省 PCB 占板面积与整机厚度；</li>
+        <li><strong>规模化批量生产效率高、单颗成本低：</strong>在整片晶圆（如 200/300 mm）上并行完成全部芯片的封装与测试，芯片越小、单片晶圆产出芯片数越多，分摊到单颗芯片的封装成本优势越显著；</li>
+        <li><strong>优异的高频高速电性能：</strong>采用薄膜 RDL 与微小焊球凸块替代长金属引线与基板走线，互连路径极短，寄生电阻、电感与电容极小，传输延迟低、高频特性突出；</li>
+        <li><strong>散热路径短、热性能良好：</strong>无厚基板和多层低导热封装壳阻隔，芯片热量可直接经硅衬底背面或焊球快速散出；</li>
+        <li><strong>与前道半导体工艺高度兼容、易于先进集成：</strong>核心工序采用光刻、溅射、电镀、CMP 等晶圆厂工艺，布线精度高，可平滑延伸至扇出型（FOWLP）及基于 TSV 硅转接板的 2.5D/3D 高密度异构集成。</li>
+      </ol>
+      <p><strong>二、面临的关键问题：</strong></p>
+      <ol>
+        <li><strong>晶圆翘曲与热机械应力控制难：</strong>不同材料（硅、光敏聚酰亚胺 PSPI、铜 RDL、塑封料）的 CTE 与模量失配及固化收缩，易引起严重晶圆翘曲（遵循双材料曲率与 Stoney 应力规律），影响光刻对准与设备传输；</li>
+        <li><strong>I/O 扩展受限或工艺精度挑战：</strong>扇入型 WLCSP 仅适合<strong>低 I/O 数量</strong>芯片（所有焊球必须排布在芯片自身面积内）；扩展为扇出型后又面临芯片偏移（Die Shift）与高密度 RDL 对准难题；</li>
+        <li><strong>板级可靠性与机械防护较弱：</strong>缺乏传统封装基板的缓冲，芯片通过焊球直接贴装在 PCB 上，硅与 PCB 间巨大的 CTE 失配易导致焊球热疲劳开裂和跌落失效；同时扇入型裸芯片侧壁与背面外露，搬运与贴片时易崩边开裂；</li>
+        <li><strong>良率与测试（KGD）压力：</strong>扇入型在整片晶圆上同步封装，晶圆上的不良芯片也会白白消耗后续封装工艺成本；扇出型重构晶圆则对前置 KGD 筛选与多芯片测试提出高要求；</li>
+        <li><strong>设备与掩模前期投入高：</strong>依赖光刻机、PVD、电镀、CMP、临时键合/解键合等昂贵晶圆级设备，在小批量、多品种应用场景下不具备经济性。</li>
+      </ol>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度讲解：为什么 WLP 特别喜欢“小尺寸、大批量”的芯片？</div>
+      <p>传统封装是<strong>按“颗”计费</strong>（贴一颗、打一根线、塑封一颗），芯片再小，每颗仍要单独过一遍设备；而 WLP 是<strong>按“片（晶圆）”计费</strong>（一片 12 寸晶圆做一次光刻和电镀的成本相对固定）。假设一颗电源管理芯片只有 <code>2 mm × 2 mm</code>，一片 12 寸晶圆能切出超过 15,000 颗！总加工费除以 15,000，单颗封装成本就会压到极低，同时体积还做到极致轻薄。</p>
+    </div>
+  </article>
+
+  <!-- Q6-E2 -->
+  <article class="q-card" id="q6-e2">
+    <div class="q-header">
+      <div class="q-num extra">6-补2</div>
+      <div class="q-title-wrap">
+        <div class="q-source-row">
+          <span class="badge badge-extra">第六章补充题 2</span>
+          <span class="badge badge-ppt">对照：封测第 6 章全章综合（Slide 4–15、23–25、34–45）</span>
+        </div>
+        <h2 class="q-title">请从互连电气性能、I/O 密度、热性能、成本、可靠性五个维度，系统对比引线键合（WB）、倒装焊（FC）、扇入型 WLCSP 三种封装互连技术，并分别给出一种最适配的典型应用场景，说明理由。</h2>
+      </div>
+    </div>
+
+    <div class="box answer-box">
+      <div class="box-title">✅ 参考答案（可直接抄写整理）</div>
+      <p><strong>一、五维度系统对比表：</strong></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:14%;">对比维度</th>
+              <th style="width:28%;">引线键合（WB）</th>
+              <th style="width:29%;">倒装焊（FC）</th>
+              <th style="width:29%;">扇入型 WLCSP</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. 互连电气性能</strong></td>
+              <td><strong>较差：</strong>金属引线长（毫米级），寄生电感、电阻大，高频损耗与串扰较明显，不适合超高速/大电流供电。</td>
+              <td><strong>优异：</strong>微凸块垂直直接互连（微米级），路径极短，寄生 R、L 极小，高速信号完整性与电源完整性极佳。</td>
+              <td><strong>极佳（低 I/O 场景）：</strong>无封装基板、直接经短 RDL + 焊球连至 PCB，整体路径最短，高频低寄生特性突出。</td>
+            </tr>
+            <tr>
+              <td><strong>2. I/O 密度</strong></td>
+              <td><strong>较低：</strong>焊盘局限于芯片四周边缘（周边排布），受限于键合间距与防碰线要求，难以支撑高引脚数。</td>
+              <td><strong>极高：</strong>芯片整个有源面均可面阵列排布凸块（含铜柱微凸块），可支持数千至上万 I/O。</td>
+              <td><strong>受芯片面积限制（中低 I/O）：</strong>虽为面阵列排布，但所有焊球必须落在芯片本体投影内，适合低 I/O 数量芯片。</td>
+            </tr>
+            <tr>
+              <td><strong>3. 热性能</strong></td>
+              <td><strong>一般：</strong>芯片正面朝上且被低导热塑封料覆盖，热量主要经底部贴片胶与基板/引线框架导出，热阻相对较高。</td>
+              <td><strong>优异：</strong>芯片背面朝上可直接裸露接触空气、TIM 或金属散热盖（Heat Spreader），散热能力最强。</td>
+              <td><strong>良好（中低功耗）：</strong>无基板与厚塑封阻隔、芯片背面外露且焊球直通 PCB，热阻短；但芯片面积小、总散热表面积有限，不适合超高功耗大芯片。</td>
+            </tr>
+            <tr>
+              <td><strong>4. 成本</strong></td>
+              <td><strong>最低：</strong>工艺最成熟、设备与材料（铜线/银合金线）廉价，无需昂贵光刻/凸块产线，对中小批量极其友好。</td>
+              <td><strong>较高：</strong>需晶圆级 UBM/凸块制作、高精度倒装贴片、高密度封装基板及底部填充胶（CUF/NCF）等，综合成本最高。</td>
+              <td><strong>大批量小芯片成本极低：</strong>省去基板和引线框架且整片晶圆并行加工，大批量小尺寸芯片单颗成本可低于传统封装；但前期晶圆级设备/光罩投入高，小批量成本高。</td>
+            </tr>
+            <tr>
+              <td><strong>5. 可靠性</strong></td>
+              <td><strong>成熟稳健：</strong>金属线具一定柔性，能吸收部分热/机械应力；主要失效为焊线断裂、键合界面剥离、冲丝及潮气分层。</td>
+              <td><strong>需精细管控：</strong>大芯片与基板 CTE 失配易致焊点热疲劳、电迁移及芯片-封装交互（CPI，多孔 low-k 介质开裂），必须依靠底填胶（Underfill）分散应力提升可靠性。</td>
+              <td><strong>板级与机械防护相对薄弱：</strong>芯片直连 PCB 无基板缓冲，大尺寸芯片焊球热循环疲劳与跌落冲击风险高，裸芯片边缘易崩边，主要局限于中小尺寸芯片。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><strong>二、最适配的典型应用场景及理由：</strong></p>
+      <ol>
+        <li><strong>引线键合（WB）→ 典型应用：低成本家电/照明 MCU、消费电子中低速芯片，或 3D 多层堆叠 NAND Flash / eMMC 存储器（Slide 12–13）。</strong>
+          <br /><em>理由：</em>对成本极度敏感或需将多片极薄存储裸芯阶梯堆叠后灵活引出引脚；WB 工艺成熟、成本低、线弧灵活，能以最低成本稳定满足中低频电气与可靠性需求。
+        </li>
+        <li><strong>倒装焊（FC）→ 典型应用：高性能电脑/服务器 CPU、GPU 及 AI 加速器芯片（Slide 14–15）。</strong>
+          <br /><em>理由：</em>此类大尺寸高算力芯片兼具“数千级超高 I/O 密度、GHz 级高速信号、数百瓦级大电流与高热流密度”四大刚需，唯有 FC 的面阵列微凸块低寄生互连 + 芯片背面直连散热盖方案能够全面胜任。
+        </li>
+        <li><strong>扇入型 WLCSP → 典型应用：智能手机/可穿戴设备中的电源管理芯片（PMIC）、射频收发器/功放、模拟编解码器、GPS/传感器等芯片（Slide 24、34）。</strong>
+          <br /><em>理由：</em>移动终端内部寸土寸金，这类芯片本身尺寸小、I/O 数量较少、出货量巨大且对高频低寄生和超轻薄体积要求苛刻，扇入型 WLCSP 既能实现 1:1 芯片级极小占板面积与优异射频/模拟电性能，又能在亿级量产中摊薄出极低的单颗成本。
+        </li>
+      </ol>
+    </div>
+
+    <div class="box explain-box">
+      <div class="box-title">💡 深度讲解：一图看清三种封装的“骨架差异”</div>
+      <div class="diagram-card">
+        <svg viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="6" width="748" height="208" rx="10" fill="#fafafe" stroke="#e2e8f0"/>
+
+          <!-- 1. Wire Bonding -->
+          <rect x="18" y="18" width="232" height="184" rx="8" fill="#fff" stroke="#cbd5e1"/>
+          <text x="134" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#2e1065">1. 引线键合（WB）</text>
+          <!-- Mold -->
+          <path d="M 46 146 L 56 76 L 212 76 L 222 146 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2"/>
+          <!-- Substrate -->
+          <rect x="36" y="146" width="196" height="14" fill="#86efac" stroke="#15803d"/>
+          <!-- Die attach -->
+          <rect x="86" y="138" width="96" height="8" fill="#cbd5e1"/>
+          <!-- Die -->
+          <rect x="88" y="114" width="92" height="24" fill="#3b82f6" stroke="#1d4ed8"/>
+          <text x="134" y="130" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">芯片（正面朝上）</text>
+          <!-- Wire loops -->
+          <path d="M 94 114 Q 82 86, 56 146" fill="none" stroke="#d97706" stroke-width="2.2"/>
+          <path d="M 174 114 Q 186 86, 212 146" fill="none" stroke="#d97706" stroke-width="2.2"/>
+          <text x="134" y="96" text-anchor="middle" font-size="10" fill="#92400e">金/铜/银键合线（四周）</text>
+          <!-- Solder balls -->
+          <circle cx="62" cy="166" r="5.5" fill="#94a3b8"/>
+          <circle cx="98" cy="166" r="5.5" fill="#94a3b8"/>
+          <circle cx="134" cy="166" r="5.5" fill="#94a3b8"/>
+          <circle cx="170" cy="166" r="5.5" fill="#94a3b8"/>
+          <circle cx="206" cy="166" r="5.5" fill="#94a3b8"/>
+          <text x="134" y="191" text-anchor="middle" font-size="10.5" fill="#475569">周边引出 · 成本低 · 线长寄生大</text>
+
+          <!-- 2. Flip Chip -->
+          <rect x="264" y="18" width="232" height="184" rx="8" fill="#fff" stroke="#cbd5e1"/>
+          <text x="380" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#2e1065">2. 倒装焊（FC）</text>
+          <!-- Heat spreader -->
+          <rect x="304" y="64" width="152" height="14" rx="2" fill="#94a3b8" stroke="#475569"/>
+          <text x="380" y="75" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">散热盖 / 裸露背面散热</text>
+          <!-- TIM -->
+          <rect x="322" y="78" width="116" height="7" fill="#fde68a"/>
+          <!-- Die -->
+          <rect x="316" y="85" width="128" height="28" fill="#3b82f6" stroke="#1d4ed8"/>
+          <text x="380" y="103" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">芯片（正面朝下）</text>
+          <!-- Underfill -->
+          <path d="M 308 134 L 316 113 L 444 113 L 452 134 Z" fill="#ddd6fe" opacity="0.8"/>
+          <!-- Micro bumps -->
+          <circle cx="332" cy="123" r="6" fill="#64748b"/>
+          <circle cx="356" cy="123" r="6" fill="#64748b"/>
+          <circle cx="380" cy="123" r="6" fill="#64748b"/>
+          <circle cx="404" cy="123" r="6" fill="#64748b"/>
+          <circle cx="428" cy="123" r="6" fill="#64748b"/>
+          <text x="380" y="143" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b21b6">凸块阵列 + 底填胶（CUF）</text>
+          <!-- Substrate -->
+          <rect x="282" y="146" width="196" height="14" fill="#86efac" stroke="#15803d"/>
+          <circle cx="308" cy="166" r="5.5" fill="#94a3b8"/>
+          <circle cx="344" cy="166" r="5.5" fill="#94a3b8"/>
+          <circle cx="380" cy="166" r="5.5" fill="#94a3b8"/>
+          <circle cx="416" cy="166" r="5.5" fill="#94a3b8"/>
+          <circle cx="452" cy="166" r="5.5" fill="#94a3b8"/>
+          <text x="380" y="191" text-anchor="middle" font-size="10.5" fill="#475569">面阵列高 I/O · 低寄生 · 强散热</text>
+
+          <!-- 3. Fan-In WLCSP -->
+          <rect x="510" y="18" width="232" height="184" rx="8" fill="#fff" stroke="#cbd5e1"/>
+          <text x="626" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#2e1065">3. 扇入型 WLCSP</text>
+          <!-- Die -->
+          <rect x="562" y="84" width="128" height="28" fill="#3b82f6" stroke="#1d4ed8"/>
+          <text x="626" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">裸芯片（1:1 封装）</text>
+          <!-- RDL + PSPI -->
+          <rect x="562" y="112" width="128" height="9" fill="#f59e0b" stroke="#b45309"/>
+          <text x="626" y="75" text-anchor="middle" font-size="10" fill="#475569">无基板 · 无引线 · 芯片即封装</text>
+          <!-- Solder balls directly to PCB -->
+          <circle cx="582" cy="132" r="9.5" fill="#7c3aed" stroke="#4c1d95"/>
+          <circle cx="626" cy="132" r="9.5" fill="#7c3aed" stroke="#4c1d95"/>
+          <circle cx="670" cy="132" r="9.5" fill="#7c3aed" stroke="#4c1d95"/>
+          <!-- PCB directly -->
+          <rect x="530" y="142" width="192" height="18" fill="#4ade80" stroke="#15803d"/>
+          <text x="626" y="155" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14532d">直接贴装至 PCB（RDL + 焊球）</text>
+          <text x="626" y="191" text-anchor="middle" font-size="10.5" fill="#475569">极致轻薄 · 适合低 I/O 小芯片</text>
+        </svg>
+        <div class="diagram-caption">图 4：引线键合（WB）、倒装焊（FC）与扇入型 WLCSP 结构对比示意图（综合第 6 章 Slide 4、14–15、23）</div>
+      </div>
+
+      <p><strong>答题高分技巧：</strong>五维度对比题最怕写散，一定要先画<strong>清晰对比表</strong>，再给三个典型应用场景，且每个场景的“理由”必须回扣表格里的 2–3 个维度（如：CPU/GPU 对应高 I/O + 低寄生电性能 + 背面直连强散热；PMIC/RF 对应极小体积 + 低 I/O + 大批量低成本）。</p>
+    </div>
+  </article>
+
+  <footer>
+    《集成电路封装与测试技术》第 6 次作业（封测第 2 次作业）答案与讲解 · 严格对照课程 PPT（第 3–6 章）与 2025.12 版高教社教材整理
+  </footer>
+</main>
+
+<script>
+  function toggleAnswerOnly() {
+    document.body.classList.toggle('answer-only');
+    const btn = document.getElementById('toggleModeBtn');
+    const isOnly = document.body.classList.contains('answer-only');
+    btn.classList.toggle('active', isOnly);
+    btn.textContent = isOnly ? '恢复：答案 + 深度讲解' : '仅看手写答案模式';
+  }
+</script>
+</body>
+</html>
